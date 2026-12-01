@@ -10,9 +10,10 @@ describe("PublicCallsClient", () => {
         const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
 
         const rawResponseBody = {
-            botId: "bot-7f3a9c",
             callId: "550e8400-e29b-41d4-a716-446655440000",
             flowId: "550e8400-e29b-41d4-a716-446655440000",
+            iceServers: [{ credential: "credential", urls: "stun:global.stun.twilio.com:3478", username: "username" }],
+            offerDeadlineAt: "2026-01-15T10:30:00Z",
             status: "queued",
         };
 
@@ -167,7 +168,7 @@ describe("PublicCallsClient", () => {
 
         const rawResponseBody = {
             iceServers: [{ credential: "credential", urls: "stun:global.stun.twilio.com:3478", username: "username" }],
-            ttl: 86400,
+            ttl: 3600,
         };
 
         server
@@ -230,6 +231,25 @@ describe("PublicCallsClient", () => {
             .mockEndpoint()
             .get("/api/v1/public/calls/ice-servers")
             .respondWith()
+            .statusCode(409)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.publicCalls.getIceServers();
+        }).rejects.toThrow(Talkif.ConflictError);
+    });
+
+    test("get_ice_servers (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/public/calls/ice-servers")
+            .respondWith()
             .statusCode(429)
             .jsonBody(rawResponseBody)
             .build();
@@ -239,7 +259,7 @@ describe("PublicCallsClient", () => {
         }).rejects.toThrow(Talkif.TooManyRequestsError);
     });
 
-    test("get_ice_servers (5)", async () => {
+    test("get_ice_servers (6)", async () => {
         const server = mockServerPool.createServer();
         const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
 
@@ -258,7 +278,7 @@ describe("PublicCallsClient", () => {
         }).rejects.toThrow(Talkif.InternalServerError);
     });
 
-    test("get_ice_servers (6)", async () => {
+    test("get_ice_servers (7)", async () => {
         const server = mockServerPool.createServer();
         const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
 
@@ -653,11 +673,7 @@ describe("PublicCallsClient", () => {
         const server = mockServerPool.createServer();
         const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
         const rawRequestBody = { sdp: "v=0\r\no=- 0 0 IN IP4 127.0.0.1\r\n..." };
-        const rawResponseBody = {
-            botId: "bot-7f3a9c",
-            sdp: "v=0\r\no=- 0 0 IN IP4 127.0.0.1\r\n...",
-            sdpType: "answer",
-        };
+        const rawResponseBody = { sdp: "v=0\r\no=- 0 0 IN IP4 127.0.0.1\r\n...", sdpType: "answer" };
 
         server
             .mockEndpoint()
@@ -670,7 +686,9 @@ describe("PublicCallsClient", () => {
 
         const response = await client.publicCalls.relayOffer({
             callId: "callId",
-            sdp: "v=0\r\no=- 0 0 IN IP4 127.0.0.1\r\n...",
+            body: {
+                sdp: "v=0\r\no=- 0 0 IN IP4 127.0.0.1\r\n...",
+            },
         });
         expect(response).toEqual(rawResponseBody);
     });
@@ -693,7 +711,9 @@ describe("PublicCallsClient", () => {
         await expect(async () => {
             return await client.publicCalls.relayOffer({
                 callId: "callId",
-                sdp: "sdp",
+                body: {
+                    sdp: "sdp",
+                },
             });
         }).rejects.toThrow(Talkif.UnauthorizedError);
     });
@@ -716,7 +736,9 @@ describe("PublicCallsClient", () => {
         await expect(async () => {
             return await client.publicCalls.relayOffer({
                 callId: "callId",
-                sdp: "sdp",
+                body: {
+                    sdp: "sdp",
+                },
             });
         }).rejects.toThrow(Talkif.ForbiddenError);
     });
@@ -739,7 +761,9 @@ describe("PublicCallsClient", () => {
         await expect(async () => {
             return await client.publicCalls.relayOffer({
                 callId: "callId",
-                sdp: "sdp",
+                body: {
+                    sdp: "sdp",
+                },
             });
         }).rejects.toThrow(Talkif.NotFoundError);
     });
@@ -762,7 +786,9 @@ describe("PublicCallsClient", () => {
         await expect(async () => {
             return await client.publicCalls.relayOffer({
                 callId: "callId",
-                sdp: "sdp",
+                body: {
+                    sdp: "sdp",
+                },
             });
         }).rejects.toThrow(Talkif.ConflictError);
     });
@@ -785,7 +811,9 @@ describe("PublicCallsClient", () => {
         await expect(async () => {
             return await client.publicCalls.relayOffer({
                 callId: "callId",
-                sdp: "sdp",
+                body: {
+                    sdp: "sdp",
+                },
             });
         }).rejects.toThrow(Talkif.TooManyRequestsError);
     });
@@ -808,7 +836,9 @@ describe("PublicCallsClient", () => {
         await expect(async () => {
             return await client.publicCalls.relayOffer({
                 callId: "callId",
-                sdp: "sdp",
+                body: {
+                    sdp: "sdp",
+                },
             });
         }).rejects.toThrow(Talkif.InternalServerError);
     });
@@ -831,7 +861,9 @@ describe("PublicCallsClient", () => {
         await expect(async () => {
             return await client.publicCalls.relayOffer({
                 callId: "callId",
-                sdp: "sdp",
+                body: {
+                    sdp: "sdp",
+                },
             });
         }).rejects.toThrow(Talkif.ServiceUnavailableError);
     });

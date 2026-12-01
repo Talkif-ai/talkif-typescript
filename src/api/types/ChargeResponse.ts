@@ -16,6 +16,8 @@ export interface ChargeResponse {
     createdAt: string;
     /** Human-readable description */
     description: string;
+    /** Length of the call in seconds, for call charges */
+    durationSeconds?: (number | null) | undefined;
     /** Stripe failure code if charge failed */
     failureCode?: (string | null) | undefined;
     /** Human-readable failure reason */

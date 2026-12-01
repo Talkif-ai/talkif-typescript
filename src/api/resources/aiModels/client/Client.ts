@@ -26,7 +26,7 @@ export class AiModelsClient {
     }
 
     /**
-     * GET /api/v1/models
+     * Returns every text-to-speech, speech-to-text and language model provider with its models and their prices, optionally for one use case. Needs no sign-in.
      *
      * @param {Talkif.ListProvidersPublicRequest} request
      * @param {AiModelsClient.RequestOptions} requestOptions - Request-specific configuration.
@@ -196,5 +196,95 @@ export class AiModelsClient {
         }
 
         return handleNonStatusCodeError(_response.error, _response.rawResponse, "GET", "/api/v1/models/tts/voices");
+    }
+
+    /**
+     * Returns up to 100 premade ElevenLabs voices that every account can use
+     * without adding them first.
+     *
+     * @param {AiModelsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Talkif.UnauthorizedError}
+     * @throws {@link Talkif.ForbiddenError}
+     * @throws {@link Talkif.TooManyRequestsError}
+     * @throws {@link Talkif.InternalServerError}
+     * @throws {@link errors.TalkifError}
+     * @throws {@link errors.TalkifTimeoutError}
+     *
+     * @example
+     *     await client.aiModels.listDefaultTtsVoices()
+     */
+    public listDefaultTtsVoices(
+        requestOptions?: AiModelsClient.RequestOptions,
+    ): core.HttpResponsePromise<Talkif.VoicesDto> {
+        return core.HttpResponsePromise.fromPromise(this.__listDefaultTtsVoices(requestOptions));
+    }
+
+    private async __listDefaultTtsVoices(
+        requestOptions?: AiModelsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Talkif.VoicesDto>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.TalkifEnvironment.Production,
+                "api/v1/models/tts/voices/default",
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Talkif.VoicesDto, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 401:
+                    throw new Talkif.UnauthorizedError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Talkif.ForbiddenError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new Talkif.TooManyRequestsError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Talkif.InternalServerError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.TalkifError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/api/v1/models/tts/voices/default",
+        );
     }
 }

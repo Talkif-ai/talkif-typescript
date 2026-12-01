@@ -520,6 +520,203 @@ export class BillingClient {
     }
 
     /**
+     * Returns the total cost of a campaign's calls with a per-call summary.
+     *
+     * @param {Talkif.GetBillingCampaignCostBreakdownRequest} request
+     * @param {BillingClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Talkif.UnauthorizedError}
+     * @throws {@link Talkif.ForbiddenError}
+     * @throws {@link Talkif.NotFoundError}
+     * @throws {@link Talkif.TooManyRequestsError}
+     * @throws {@link Talkif.InternalServerError}
+     * @throws {@link errors.TalkifError}
+     * @throws {@link errors.TalkifTimeoutError}
+     *
+     * @example
+     *     await client.billing.getBillingCampaignCostBreakdown({
+     *         campaignId: "campaignId"
+     *     })
+     */
+    public getBillingCampaignCostBreakdown(
+        request: Talkif.GetBillingCampaignCostBreakdownRequest,
+        requestOptions?: BillingClient.RequestOptions,
+    ): core.HttpResponsePromise<Talkif.CampaignCostBreakdownResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__getBillingCampaignCostBreakdown(request, requestOptions));
+    }
+
+    private async __getBillingCampaignCostBreakdown(
+        request: Talkif.GetBillingCampaignCostBreakdownRequest,
+        requestOptions?: BillingClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Talkif.CampaignCostBreakdownResponse>> {
+        const { campaignId } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.TalkifEnvironment.Production,
+                `api/v1/billing/costs/campaigns/${core.url.encodePathParam(campaignId)}`,
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Talkif.CampaignCostBreakdownResponse, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 401:
+                    throw new Talkif.UnauthorizedError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Talkif.ForbiddenError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Talkif.NotFoundError(_response.error.body as Talkif.ErrorResponse, _response.rawResponse);
+                case 429:
+                    throw new Talkif.TooManyRequestsError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Talkif.InternalServerError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.TalkifError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/api/v1/billing/costs/campaigns/{campaignId}",
+        );
+    }
+
+    /**
+     * Returns everything billed for a phone number: the purchase and every
+     * monthly rental.
+     *
+     * @param {Talkif.GetPhoneCostBreakdownRequest} request
+     * @param {BillingClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Talkif.UnauthorizedError}
+     * @throws {@link Talkif.ForbiddenError}
+     * @throws {@link Talkif.NotFoundError}
+     * @throws {@link Talkif.TooManyRequestsError}
+     * @throws {@link Talkif.InternalServerError}
+     * @throws {@link errors.TalkifError}
+     * @throws {@link errors.TalkifTimeoutError}
+     *
+     * @example
+     *     await client.billing.getPhoneCostBreakdown({
+     *         phoneId: "phoneId"
+     *     })
+     */
+    public getPhoneCostBreakdown(
+        request: Talkif.GetPhoneCostBreakdownRequest,
+        requestOptions?: BillingClient.RequestOptions,
+    ): core.HttpResponsePromise<Talkif.PhoneCostBreakdownResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__getPhoneCostBreakdown(request, requestOptions));
+    }
+
+    private async __getPhoneCostBreakdown(
+        request: Talkif.GetPhoneCostBreakdownRequest,
+        requestOptions?: BillingClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Talkif.PhoneCostBreakdownResponse>> {
+        const { phoneId } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.TalkifEnvironment.Production,
+                `api/v1/billing/costs/phones/${core.url.encodePathParam(phoneId)}`,
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Talkif.PhoneCostBreakdownResponse, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 401:
+                    throw new Talkif.UnauthorizedError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Talkif.ForbiddenError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Talkif.NotFoundError(_response.error.body as Talkif.ErrorResponse, _response.rawResponse);
+                case 429:
+                    throw new Talkif.TooManyRequestsError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Talkif.InternalServerError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.TalkifError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/api/v1/billing/costs/phones/{phoneId}",
+        );
+    }
+
+    /**
      * GET /api/v1/billing/invoices
      *
      * @param {Talkif.ListInvoicesRequest} request
@@ -814,7 +1011,9 @@ export class BillingClient {
 
     /**
      * Public endpoint — no authentication required.
-     * Returns telephony rates, phone number pricing, and recording storage pricing.
+     * Returns telephony rates, the platform fee, phone number and recording
+     * storage pricing, account limits, and monthly plans and the launch offer
+     * while they are on sale.
      *
      * LLM/STT/TTS pricing is served by `GET /api/v1/models/*` with richer data
      * (capabilities, languages, use-case filtering).

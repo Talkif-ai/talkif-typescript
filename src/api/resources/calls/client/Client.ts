@@ -27,7 +27,7 @@ export class CallsClient {
     }
 
     /**
-     * Returns the account's calls, newest first, with optional filters. Use `status` to narrow to live calls (for example `in_progress`), `flowId` / `campaignId` / `contactId` to scope by resource, and `startDate` / `endDate` for a time window.
+     * Returns the account's calls, newest first, with optional filters. Use `status` to narrow to live calls (for example `inprogress`), `flowId` / `campaignId` / `contactId` to scope by resource, and `startDate` / `endDate` for a time window.
      *
      * @param {Talkif.ListCallsRequest} request
      * @param {CallsClient.RequestOptions} requestOptions - Request-specific configuration.
@@ -162,7 +162,7 @@ export class CallsClient {
      *
      * Returns:
      * - 201 Created: Call initiated immediately (capacity available)
-     * - 202 Accepted: Call queued for later processing (at capacity/rate limited)
+     * - 202 Accepted: Call queued for later processing (system busy)
      *
      * @param {Talkif.MakeCallRequest} request
      * @param {CallsClient.RequestOptions} requestOptions - Request-specific configuration.
@@ -278,6 +278,1101 @@ export class CallsClient {
     }
 
     /**
+     * What people still have to do after the account's calls, most important
+     * first, then newest first. Lists open actions unless `status` says otherwise.
+     *
+     * @param {Talkif.ListCallActionsRequest} request
+     * @param {CallsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Talkif.UnauthorizedError}
+     * @throws {@link Talkif.ForbiddenError}
+     * @throws {@link Talkif.TooManyRequestsError}
+     * @throws {@link Talkif.InternalServerError}
+     * @throws {@link errors.TalkifError}
+     * @throws {@link errors.TalkifTimeoutError}
+     *
+     * @example
+     *     await client.calls.listCallActions()
+     */
+    public listCallActions(
+        request: Talkif.ListCallActionsRequest = {},
+        requestOptions?: CallsClient.RequestOptions,
+    ): core.HttpResponsePromise<Talkif.CallActionListResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__listCallActions(request, requestOptions));
+    }
+
+    private async __listCallActions(
+        request: Talkif.ListCallActionsRequest = {},
+        requestOptions?: CallsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Talkif.CallActionListResponse>> {
+        const { status, importance, limit, offset } = request;
+        const _queryParams: Record<string, unknown> = {
+            status: status != null ? status : undefined,
+            importance: importance != null ? importance : undefined,
+            limit,
+            offset,
+        };
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.TalkifEnvironment.Production,
+                "api/v1/calls/actions",
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url
+                .queryBuilder()
+                .addMany(_queryParams)
+                .mergeAdditional(requestOptions?.queryParams)
+                .build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Talkif.CallActionListResponse, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 401:
+                    throw new Talkif.UnauthorizedError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Talkif.ForbiddenError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new Talkif.TooManyRequestsError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Talkif.InternalServerError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.TalkifError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(_response.error, _response.rawResponse, "GET", "/api/v1/calls/actions");
+    }
+
+    /**
+     * Marks an action done or dismissed, or reopens it.
+     *
+     * @param {Talkif.UpdateCallActionRequest} request
+     * @param {CallsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Talkif.BadRequestError}
+     * @throws {@link Talkif.UnauthorizedError}
+     * @throws {@link Talkif.ForbiddenError}
+     * @throws {@link Talkif.NotFoundError}
+     * @throws {@link Talkif.TooManyRequestsError}
+     * @throws {@link Talkif.InternalServerError}
+     * @throws {@link errors.TalkifError}
+     * @throws {@link errors.TalkifTimeoutError}
+     *
+     * @example
+     *     await client.calls.updateCallAction({
+     *         actionId: "actionId",
+     *         status: "open"
+     *     })
+     */
+    public updateCallAction(
+        request: Talkif.UpdateCallActionRequest,
+        requestOptions?: CallsClient.RequestOptions,
+    ): core.HttpResponsePromise<Talkif.CallAction> {
+        return core.HttpResponsePromise.fromPromise(this.__updateCallAction(request, requestOptions));
+    }
+
+    private async __updateCallAction(
+        request: Talkif.UpdateCallActionRequest,
+        requestOptions?: CallsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Talkif.CallAction>> {
+        const { actionId, ..._body } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.TalkifEnvironment.Production,
+                `api/v1/calls/actions/${core.url.encodePathParam(actionId)}`,
+            ),
+            method: "PATCH",
+            headers: _headers,
+            contentType: "application/json",
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: mergeAdditionalBodyParameters(_body, requestOptions?.additionalBodyParameters),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Talkif.CallAction, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Talkif.BadRequestError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 401:
+                    throw new Talkif.UnauthorizedError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Talkif.ForbiddenError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Talkif.NotFoundError(_response.error.body as Talkif.ErrorResponse, _response.rawResponse);
+                case 429:
+                    throw new Talkif.TooManyRequestsError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Talkif.InternalServerError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.TalkifError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "PATCH",
+            "/api/v1/calls/actions/{actionId}",
+        );
+    }
+
+    /**
+     * Returns the account's calls that are still live (queued, ringing or in
+     * progress), newest first.
+     *
+     * @param {Talkif.ListActiveCallsRequest} request
+     * @param {CallsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Talkif.UnauthorizedError}
+     * @throws {@link Talkif.ForbiddenError}
+     * @throws {@link Talkif.TooManyRequestsError}
+     * @throws {@link Talkif.InternalServerError}
+     * @throws {@link errors.TalkifError}
+     * @throws {@link errors.TalkifTimeoutError}
+     *
+     * @example
+     *     await client.calls.listActiveCalls()
+     */
+    public async listActiveCalls(
+        request: Talkif.ListActiveCallsRequest = {},
+        requestOptions?: CallsClient.RequestOptions,
+    ): Promise<core.Page<Talkif.CallResponse, Talkif.CallListResponse>> {
+        const list = core.HttpResponsePromise.interceptFunction(
+            async (request: Talkif.ListActiveCallsRequest): Promise<core.WithRawResponse<Talkif.CallListResponse>> => {
+                const { limit, offset } = request;
+                const _queryParams: Record<string, unknown> = {
+                    limit,
+                    offset,
+                };
+                const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+                const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+                    _authRequest.headers,
+                    this._options?.headers,
+                    requestOptions?.headers,
+                );
+                const _response = await core.fetcher({
+                    url: core.url.join(
+                        (await core.Supplier.get(this._options.baseUrl)) ??
+                            (await core.Supplier.get(this._options.environment)) ??
+                            environments.TalkifEnvironment.Production,
+                        "api/v1/calls/active",
+                    ),
+                    method: "GET",
+                    headers: _headers,
+                    queryString: core.url
+                        .queryBuilder()
+                        .addMany(_queryParams)
+                        .mergeAdditional(requestOptions?.queryParams)
+                        .build(),
+                    timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+                    maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+                    abortSignal: requestOptions?.abortSignal,
+                    fetchFn: this._options?.fetch,
+                    logging: this._options.logging,
+                });
+                if (_response.ok) {
+                    return { data: _response.body as Talkif.CallListResponse, rawResponse: _response.rawResponse };
+                }
+                if (_response.error.reason === "status-code") {
+                    switch (_response.error.statusCode) {
+                        case 401:
+                            throw new Talkif.UnauthorizedError(
+                                _response.error.body as Talkif.ErrorResponse,
+                                _response.rawResponse,
+                            );
+                        case 403:
+                            throw new Talkif.ForbiddenError(
+                                _response.error.body as Talkif.ErrorResponse,
+                                _response.rawResponse,
+                            );
+                        case 429:
+                            throw new Talkif.TooManyRequestsError(
+                                _response.error.body as Talkif.ErrorResponse,
+                                _response.rawResponse,
+                            );
+                        case 500:
+                            throw new Talkif.InternalServerError(
+                                _response.error.body as Talkif.ErrorResponse,
+                                _response.rawResponse,
+                            );
+                        default:
+                            throw new errors.TalkifError({
+                                statusCode: _response.error.statusCode,
+                                body: _response.error.body,
+                                rawResponse: _response.rawResponse,
+                            });
+                    }
+                }
+                return handleNonStatusCodeError(_response.error, _response.rawResponse, "GET", "/api/v1/calls/active");
+            },
+        );
+        let _offset = request?.offset != null ? request?.offset : 0;
+        const dataWithRawResponse = await list(request).withRawResponse();
+        return new core.Page<Talkif.CallResponse, Talkif.CallListResponse>({
+            response: dataWithRawResponse.data,
+            rawResponse: dataWithRawResponse.rawResponse,
+            hasNextPage: (response) =>
+                (response?.calls ?? []).length > 0 &&
+                (request?.limit == null || (response?.calls ?? []).length >= request?.limit),
+            getItems: (response) => response?.calls ?? [],
+            loadPage: (response) => {
+                _offset += response?.calls != null ? response.calls.length : 1;
+                return list(core.setObjectProperty(request, "offset", _offset));
+            },
+        });
+    }
+
+    /**
+     * Same result as `GET /api/v1/calls`: the account's calls, newest first,
+     * with the same filters. Prefer `GET /api/v1/calls` in new integrations.
+     *
+     * @param {Talkif.ListCallHistoryRequest} request
+     * @param {CallsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Talkif.UnauthorizedError}
+     * @throws {@link Talkif.ForbiddenError}
+     * @throws {@link Talkif.TooManyRequestsError}
+     * @throws {@link Talkif.InternalServerError}
+     * @throws {@link errors.TalkifError}
+     * @throws {@link errors.TalkifTimeoutError}
+     *
+     * @example
+     *     await client.calls.listCallHistory()
+     */
+    public async listCallHistory(
+        request: Talkif.ListCallHistoryRequest = {},
+        requestOptions?: CallsClient.RequestOptions,
+    ): Promise<core.Page<Talkif.CallResponse, Talkif.CallListResponse>> {
+        const list = core.HttpResponsePromise.interceptFunction(
+            async (request: Talkif.ListCallHistoryRequest): Promise<core.WithRawResponse<Talkif.CallListResponse>> => {
+                const {
+                    limit,
+                    offset,
+                    startDate,
+                    endDate,
+                    status,
+                    direction,
+                    source,
+                    phoneNumber,
+                    isLead,
+                    flowId,
+                    contactId,
+                    scheduleId,
+                    campaignId,
+                    providerType,
+                    search,
+                    sortBy,
+                    sortDirection,
+                } = request;
+                const _queryParams: Record<string, unknown> = {
+                    limit,
+                    offset,
+                    startDate: startDate != null ? startDate : undefined,
+                    endDate: endDate != null ? endDate : undefined,
+                    status: status != null ? status : undefined,
+                    direction: direction != null ? direction : undefined,
+                    source: source != null ? source : undefined,
+                    phoneNumber,
+                    isLead,
+                    flowId,
+                    contactId,
+                    scheduleId,
+                    campaignId,
+                    providerType: providerType != null ? providerType : undefined,
+                    search,
+                    sortBy: sortBy != null ? sortBy : undefined,
+                    sortDirection: sortDirection != null ? sortDirection : undefined,
+                };
+                const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+                const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+                    _authRequest.headers,
+                    this._options?.headers,
+                    requestOptions?.headers,
+                );
+                const _response = await core.fetcher({
+                    url: core.url.join(
+                        (await core.Supplier.get(this._options.baseUrl)) ??
+                            (await core.Supplier.get(this._options.environment)) ??
+                            environments.TalkifEnvironment.Production,
+                        "api/v1/calls/history",
+                    ),
+                    method: "GET",
+                    headers: _headers,
+                    queryString: core.url
+                        .queryBuilder()
+                        .addMany(_queryParams)
+                        .mergeAdditional(requestOptions?.queryParams)
+                        .build(),
+                    timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+                    maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+                    abortSignal: requestOptions?.abortSignal,
+                    fetchFn: this._options?.fetch,
+                    logging: this._options.logging,
+                });
+                if (_response.ok) {
+                    return { data: _response.body as Talkif.CallListResponse, rawResponse: _response.rawResponse };
+                }
+                if (_response.error.reason === "status-code") {
+                    switch (_response.error.statusCode) {
+                        case 401:
+                            throw new Talkif.UnauthorizedError(
+                                _response.error.body as Talkif.ErrorResponse,
+                                _response.rawResponse,
+                            );
+                        case 403:
+                            throw new Talkif.ForbiddenError(
+                                _response.error.body as Talkif.ErrorResponse,
+                                _response.rawResponse,
+                            );
+                        case 429:
+                            throw new Talkif.TooManyRequestsError(
+                                _response.error.body as Talkif.ErrorResponse,
+                                _response.rawResponse,
+                            );
+                        case 500:
+                            throw new Talkif.InternalServerError(
+                                _response.error.body as Talkif.ErrorResponse,
+                                _response.rawResponse,
+                            );
+                        default:
+                            throw new errors.TalkifError({
+                                statusCode: _response.error.statusCode,
+                                body: _response.error.body,
+                                rawResponse: _response.rawResponse,
+                            });
+                    }
+                }
+                return handleNonStatusCodeError(_response.error, _response.rawResponse, "GET", "/api/v1/calls/history");
+            },
+        );
+        let _offset = request?.offset != null ? request?.offset : 0;
+        const dataWithRawResponse = await list(request).withRawResponse();
+        return new core.Page<Talkif.CallResponse, Talkif.CallListResponse>({
+            response: dataWithRawResponse.data,
+            rawResponse: dataWithRawResponse.rawResponse,
+            hasNextPage: (response) =>
+                (response?.calls ?? []).length > 0 &&
+                (request?.limit == null || (response?.calls ?? []).length >= request?.limit),
+            getItems: (response) => response?.calls ?? [],
+            loadPage: (response) => {
+                _offset += response?.calls != null ? response.calls.length : 1;
+                return list(core.setObjectProperty(request, "offset", _offset));
+            },
+        });
+    }
+
+    /**
+     * Starts a browser call against the published version of a flow and
+     * assigns an agent to it. Send the SDP offer next with
+     * `POST /api/v1/calls/webrtc/{callId}/offer`. To try unpublished changes,
+     * use `POST /api/v1/calls/webrtc/test`. The call is billed like any other
+     * call and needs a positive balance.
+     *
+     * @param {Talkif.CreateWebRtcCallRequest} request
+     * @param {CallsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Talkif.BadRequestError}
+     * @throws {@link Talkif.UnauthorizedError}
+     * @throws {@link Talkif.ForbiddenError}
+     * @throws {@link Talkif.NotFoundError}
+     * @throws {@link Talkif.TooManyRequestsError}
+     * @throws {@link Talkif.InternalServerError}
+     * @throws {@link Talkif.ServiceUnavailableError}
+     * @throws {@link errors.TalkifError}
+     * @throws {@link errors.TalkifTimeoutError}
+     *
+     * @example
+     *     await client.calls.createWebrtcCall({
+     *         flowId: "550e8400-e29b-41d4-a716-446655440000"
+     *     })
+     */
+    public createWebrtcCall(
+        request: Talkif.CreateWebRtcCallRequest,
+        requestOptions?: CallsClient.RequestOptions,
+    ): core.HttpResponsePromise<Talkif.CreateWebRtcCallResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__createWebrtcCall(request, requestOptions));
+    }
+
+    private async __createWebrtcCall(
+        request: Talkif.CreateWebRtcCallRequest,
+        requestOptions?: CallsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Talkif.CreateWebRtcCallResponse>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.TalkifEnvironment.Production,
+                "api/v1/calls/webrtc",
+            ),
+            method: "POST",
+            headers: _headers,
+            contentType: "application/json",
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: mergeAdditionalBodyParameters(request, requestOptions?.additionalBodyParameters),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Talkif.CreateWebRtcCallResponse, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Talkif.BadRequestError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 401:
+                    throw new Talkif.UnauthorizedError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Talkif.ForbiddenError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Talkif.NotFoundError(_response.error.body as Talkif.ErrorResponse, _response.rawResponse);
+                case 429:
+                    throw new Talkif.TooManyRequestsError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Talkif.InternalServerError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 503:
+                    throw new Talkif.ServiceUnavailableError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.TalkifError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(_response.error, _response.rawResponse, "POST", "/api/v1/calls/webrtc");
+    }
+
+    /**
+     * Returns STUN/TURN servers with short-lived credentials issued for this
+     * request. Fetch them before creating the peer connection and fetch new ones
+     * for each call; they stop working after `ttl` seconds.
+     *
+     * @param {CallsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Talkif.UnauthorizedError}
+     * @throws {@link Talkif.ForbiddenError}
+     * @throws {@link Talkif.TooManyRequestsError}
+     * @throws {@link Talkif.InternalServerError}
+     * @throws {@link Talkif.ServiceUnavailableError}
+     * @throws {@link errors.TalkifError}
+     * @throws {@link errors.TalkifTimeoutError}
+     *
+     * @example
+     *     await client.calls.getWebrtcIceServers()
+     */
+    public getWebrtcIceServers(
+        requestOptions?: CallsClient.RequestOptions,
+    ): core.HttpResponsePromise<Talkif.IceServersResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__getWebrtcIceServers(requestOptions));
+    }
+
+    private async __getWebrtcIceServers(
+        requestOptions?: CallsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Talkif.IceServersResponse>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.TalkifEnvironment.Production,
+                "api/v1/calls/webrtc/ice-servers",
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Talkif.IceServersResponse, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 401:
+                    throw new Talkif.UnauthorizedError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Talkif.ForbiddenError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new Talkif.TooManyRequestsError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Talkif.InternalServerError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 503:
+                    throw new Talkif.ServiceUnavailableError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.TalkifError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/api/v1/calls/webrtc/ice-servers",
+        );
+    }
+
+    /**
+     * Starts a browser call that runs the flow definition sent in the request
+     * instead of the published version, so changes can be tried before
+     * publishing. The definition is validated first. The call is recorded with
+     * version `draft` and billed like any other call.
+     *
+     * @param {Talkif.CreateWebRtcTestCallRequest} request
+     * @param {CallsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Talkif.BadRequestError}
+     * @throws {@link Talkif.UnauthorizedError}
+     * @throws {@link Talkif.ForbiddenError}
+     * @throws {@link Talkif.NotFoundError}
+     * @throws {@link Talkif.TooManyRequestsError}
+     * @throws {@link Talkif.InternalServerError}
+     * @throws {@link Talkif.ServiceUnavailableError}
+     * @throws {@link errors.TalkifError}
+     * @throws {@link errors.TalkifTimeoutError}
+     *
+     * @example
+     *     await client.calls.createWebrtcTestCall({
+     *         definition: {
+     *             initialNode: "main_agent_1",
+     *             nodes: {
+     *                 "key": {
+     *                     name: "Appointment Reminder",
+     *                     type: "main_agent"
+     *                 }
+     *             },
+     *             services: {}
+     *         },
+     *         flowId: "550e8400-e29b-41d4-a716-446655440000"
+     *     })
+     */
+    public createWebrtcTestCall(
+        request: Talkif.CreateWebRtcTestCallRequest,
+        requestOptions?: CallsClient.RequestOptions,
+    ): core.HttpResponsePromise<Talkif.CreateWebRtcCallResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__createWebrtcTestCall(request, requestOptions));
+    }
+
+    private async __createWebrtcTestCall(
+        request: Talkif.CreateWebRtcTestCallRequest,
+        requestOptions?: CallsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Talkif.CreateWebRtcCallResponse>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.TalkifEnvironment.Production,
+                "api/v1/calls/webrtc/test",
+            ),
+            method: "POST",
+            headers: _headers,
+            contentType: "application/json",
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: mergeAdditionalBodyParameters(request, requestOptions?.additionalBodyParameters),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Talkif.CreateWebRtcCallResponse, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Talkif.BadRequestError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 401:
+                    throw new Talkif.UnauthorizedError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Talkif.ForbiddenError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Talkif.NotFoundError(_response.error.body as Talkif.ErrorResponse, _response.rawResponse);
+                case 429:
+                    throw new Talkif.TooManyRequestsError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Talkif.InternalServerError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 503:
+                    throw new Talkif.ServiceUnavailableError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.TalkifError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(_response.error, _response.rawResponse, "POST", "/api/v1/calls/webrtc/test");
+    }
+
+    /**
+     * Returns the current state of a browser call.
+     *
+     * @param {Talkif.GetWebrtcCallRequest} request
+     * @param {CallsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Talkif.UnauthorizedError}
+     * @throws {@link Talkif.ForbiddenError}
+     * @throws {@link Talkif.NotFoundError}
+     * @throws {@link Talkif.TooManyRequestsError}
+     * @throws {@link Talkif.InternalServerError}
+     * @throws {@link errors.TalkifError}
+     * @throws {@link errors.TalkifTimeoutError}
+     *
+     * @example
+     *     await client.calls.getWebrtcCall({
+     *         callId: "callId"
+     *     })
+     */
+    public getWebrtcCall(
+        request: Talkif.GetWebrtcCallRequest,
+        requestOptions?: CallsClient.RequestOptions,
+    ): core.HttpResponsePromise<Talkif.CallResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__getWebrtcCall(request, requestOptions));
+    }
+
+    private async __getWebrtcCall(
+        request: Talkif.GetWebrtcCallRequest,
+        requestOptions?: CallsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Talkif.CallResponse>> {
+        const { callId } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.TalkifEnvironment.Production,
+                `api/v1/calls/webrtc/${core.url.encodePathParam(callId)}`,
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Talkif.CallResponse, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 401:
+                    throw new Talkif.UnauthorizedError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Talkif.ForbiddenError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Talkif.NotFoundError(_response.error.body as Talkif.ErrorResponse, _response.rawResponse);
+                case 429:
+                    throw new Talkif.TooManyRequestsError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Talkif.InternalServerError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.TalkifError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(_response.error, _response.rawResponse, "GET", "/api/v1/calls/webrtc/{callId}");
+    }
+
+    /**
+     * Gives up a browser call before its SDP offer was sent, for example when
+     * the caller leaves the call screen. The agent reserved for the call is
+     * released at once and the call ends as `canceled`; an agent that never
+     * connected is not billed. A call that already started is hung up, as with
+     * `POST /api/v1/calls/{callId}/end`. Canceling an ended call does nothing.
+     *
+     * @param {Talkif.CancelWebrtcCallRequest} request
+     * @param {CallsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Talkif.UnauthorizedError}
+     * @throws {@link Talkif.ForbiddenError}
+     * @throws {@link Talkif.NotFoundError}
+     * @throws {@link Talkif.TooManyRequestsError}
+     * @throws {@link Talkif.InternalServerError}
+     * @throws {@link Talkif.ServiceUnavailableError}
+     * @throws {@link errors.TalkifError}
+     * @throws {@link errors.TalkifTimeoutError}
+     *
+     * @example
+     *     await client.calls.cancelWebrtcCall({
+     *         callId: "callId"
+     *     })
+     */
+    public cancelWebrtcCall(
+        request: Talkif.CancelWebrtcCallRequest,
+        requestOptions?: CallsClient.RequestOptions,
+    ): core.HttpResponsePromise<void> {
+        return core.HttpResponsePromise.fromPromise(this.__cancelWebrtcCall(request, requestOptions));
+    }
+
+    private async __cancelWebrtcCall(
+        request: Talkif.CancelWebrtcCallRequest,
+        requestOptions?: CallsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<void>> {
+        const { callId } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.TalkifEnvironment.Production,
+                `api/v1/calls/webrtc/${core.url.encodePathParam(callId)}`,
+            ),
+            method: "DELETE",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: undefined, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 401:
+                    throw new Talkif.UnauthorizedError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Talkif.ForbiddenError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Talkif.NotFoundError(_response.error.body as Talkif.ErrorResponse, _response.rawResponse);
+                case 429:
+                    throw new Talkif.TooManyRequestsError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Talkif.InternalServerError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 503:
+                    throw new Talkif.ServiceUnavailableError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.TalkifError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "DELETE",
+            "/api/v1/calls/webrtc/{callId}",
+        );
+    }
+
+    /**
+     * Sends the browser's SDP offer to the call's agent and returns the SDP
+     * answer.
+     *
+     * @param {Talkif.RelayWebrtcOfferRequest} request
+     * @param {CallsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Talkif.UnauthorizedError}
+     * @throws {@link Talkif.ForbiddenError}
+     * @throws {@link Talkif.NotFoundError}
+     * @throws {@link Talkif.ConflictError}
+     * @throws {@link Talkif.TooManyRequestsError}
+     * @throws {@link Talkif.InternalServerError}
+     * @throws {@link Talkif.ServiceUnavailableError}
+     * @throws {@link errors.TalkifError}
+     * @throws {@link errors.TalkifTimeoutError}
+     *
+     * @example
+     *     await client.calls.relayWebrtcOffer({
+     *         callId: "callId",
+     *         body: {
+     *             sdp: "v=0\r\no=- 0 0 IN IP4 127.0.0.1\r\n..."
+     *         }
+     *     })
+     */
+    public relayWebrtcOffer(
+        request: Talkif.RelayWebrtcOfferRequest,
+        requestOptions?: CallsClient.RequestOptions,
+    ): core.HttpResponsePromise<Talkif.WebRtcOfferResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__relayWebrtcOffer(request, requestOptions));
+    }
+
+    private async __relayWebrtcOffer(
+        request: Talkif.RelayWebrtcOfferRequest,
+        requestOptions?: CallsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Talkif.WebRtcOfferResponse>> {
+        const { callId, body: _body } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.TalkifEnvironment.Production,
+                `api/v1/calls/webrtc/${core.url.encodePathParam(callId)}/offer`,
+            ),
+            method: "POST",
+            headers: _headers,
+            contentType: "application/json",
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: mergeAdditionalBodyParameters(_body, requestOptions?.additionalBodyParameters),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Talkif.WebRtcOfferResponse, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 401:
+                    throw new Talkif.UnauthorizedError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Talkif.ForbiddenError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Talkif.NotFoundError(_response.error.body as Talkif.ErrorResponse, _response.rawResponse);
+                case 409:
+                    throw new Talkif.ConflictError(_response.error.body as Talkif.ErrorResponse, _response.rawResponse);
+                case 429:
+                    throw new Talkif.TooManyRequestsError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Talkif.InternalServerError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 503:
+                    throw new Talkif.ServiceUnavailableError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.TalkifError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "POST",
+            "/api/v1/calls/webrtc/{callId}/offer",
+        );
+    }
+
+    /**
      * GET /api/v1/calls/:callId
      *
      * @param {Talkif.GetCallDetailsRequest} request
@@ -387,7 +1482,8 @@ export class CallsClient {
      * - Re-analyze calls with updated AI model
      *
      * Requires the call to be in a terminal state (COMPLETED/FAILED/etc.)
-     * and have a transcript available.
+     * and have a transcript available. Refused while the automatic analysis of
+     * the call is still running (`analysisStatus` on the call details).
      *
      * @param {Talkif.AnalyzeCallRequest} request
      * @param {CallsClient.RequestOptions} requestOptions - Request-specific configuration.
@@ -397,6 +1493,7 @@ export class CallsClient {
      * @throws {@link Talkif.PaymentRequiredError}
      * @throws {@link Talkif.ForbiddenError}
      * @throws {@link Talkif.NotFoundError}
+     * @throws {@link Talkif.ConflictError}
      * @throws {@link Talkif.TooManyRequestsError}
      * @throws {@link Talkif.InternalServerError}
      * @throws {@link Talkif.ServiceUnavailableError}
@@ -470,6 +1567,8 @@ export class CallsClient {
                     );
                 case 404:
                     throw new Talkif.NotFoundError(_response.error.body as Talkif.ErrorResponse, _response.rawResponse);
+                case 409:
+                    throw new Talkif.ConflictError(_response.error.body as Talkif.ErrorResponse, _response.rawResponse);
                 case 429:
                     throw new Talkif.TooManyRequestsError(
                         _response.error.body as Talkif.ErrorResponse,
@@ -500,6 +1599,211 @@ export class CallsClient {
             "POST",
             "/api/v1/calls/{callId}/analyze",
         );
+    }
+
+    /**
+     * Returns comprehensive call information including:
+     * - Basic call data
+     * - Contact info (name, phone, email, company)
+     * - Flow info (name, version)
+     * - Transcript (structured messages with timestamps)
+     * - AI Analysis (summary, sentiment, intents, topics, action items, outcome)
+     * - Cost breakdown (LLM, TTS, STT, Telephony with details)
+     * - Quality metrics (MOS, jitter, latency, packet loss)
+     * - Timeline events
+     *
+     * @param {Talkif.GetCallDetailsFullRequest} request
+     * @param {CallsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Talkif.UnauthorizedError}
+     * @throws {@link Talkif.ForbiddenError}
+     * @throws {@link Talkif.NotFoundError}
+     * @throws {@link Talkif.TooManyRequestsError}
+     * @throws {@link Talkif.InternalServerError}
+     * @throws {@link errors.TalkifError}
+     * @throws {@link errors.TalkifTimeoutError}
+     *
+     * @example
+     *     await client.calls.getCallDetailsFull({
+     *         callId: "callId"
+     *     })
+     */
+    public getCallDetailsFull(
+        request: Talkif.GetCallDetailsFullRequest,
+        requestOptions?: CallsClient.RequestOptions,
+    ): core.HttpResponsePromise<Talkif.CallDetailsResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__getCallDetailsFull(request, requestOptions));
+    }
+
+    private async __getCallDetailsFull(
+        request: Talkif.GetCallDetailsFullRequest,
+        requestOptions?: CallsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Talkif.CallDetailsResponse>> {
+        const { callId } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.TalkifEnvironment.Production,
+                `api/v1/calls/${core.url.encodePathParam(callId)}/details`,
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Talkif.CallDetailsResponse, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 401:
+                    throw new Talkif.UnauthorizedError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Talkif.ForbiddenError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Talkif.NotFoundError(_response.error.body as Talkif.ErrorResponse, _response.rawResponse);
+                case 429:
+                    throw new Talkif.TooManyRequestsError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Talkif.InternalServerError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.TalkifError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/api/v1/calls/{callId}/details",
+        );
+    }
+
+    /**
+     * Hangs up a live call immediately. Idempotent: a call that has already
+     * ended returns its current state without error. The returned status may
+     * still read as in progress for a moment; the final status follows once
+     * the carrier confirms the hangup.
+     *
+     * @param {Talkif.EndActiveCallRequest} request
+     * @param {CallsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Talkif.UnauthorizedError}
+     * @throws {@link Talkif.ForbiddenError}
+     * @throws {@link Talkif.NotFoundError}
+     * @throws {@link Talkif.ConflictError}
+     * @throws {@link Talkif.TooManyRequestsError}
+     * @throws {@link Talkif.InternalServerError}
+     * @throws {@link errors.TalkifError}
+     * @throws {@link errors.TalkifTimeoutError}
+     *
+     * @example
+     *     await client.calls.endActiveCall({
+     *         callId: "callId"
+     *     })
+     */
+    public endActiveCall(
+        request: Talkif.EndActiveCallRequest,
+        requestOptions?: CallsClient.RequestOptions,
+    ): core.HttpResponsePromise<Talkif.CallResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__endActiveCall(request, requestOptions));
+    }
+
+    private async __endActiveCall(
+        request: Talkif.EndActiveCallRequest,
+        requestOptions?: CallsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Talkif.CallResponse>> {
+        const { callId } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.TalkifEnvironment.Production,
+                `api/v1/calls/${core.url.encodePathParam(callId)}/end`,
+            ),
+            method: "POST",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Talkif.CallResponse, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 401:
+                    throw new Talkif.UnauthorizedError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Talkif.ForbiddenError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Talkif.NotFoundError(_response.error.body as Talkif.ErrorResponse, _response.rawResponse);
+                case 409:
+                    throw new Talkif.ConflictError(_response.error.body as Talkif.ErrorResponse, _response.rawResponse);
+                case 429:
+                    throw new Talkif.TooManyRequestsError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Talkif.InternalServerError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.TalkifError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(_response.error, _response.rawResponse, "POST", "/api/v1/calls/{callId}/end");
     }
 
     /**
@@ -828,5 +2132,117 @@ export class CallsClient {
             "GET",
             "/api/v1/calls/{callId}/transcript",
         );
+    }
+
+    /**
+     * Opens a WebSocket that streams live call events for the account. Send a
+     * standard WebSocket upgrade request (`Connection: Upgrade`,
+     * `Upgrade: websocket`) with your API key in the `Authorization` header; the
+     * server answers `101 Switching Protocols`. OpenAPI cannot describe the
+     * messages exchanged after the upgrade, so they are listed here.
+     *
+     * **Client → server** (JSON text frames, `type` field):
+     * - `{"type":"subscribe","call_id":"<uuid>","replay":true}` follows one call;
+     *   `replay` first sends the call's earlier events, once per call on a
+     *   connection (a repeated request subscribes without them). Omit `call_id`
+     *   to follow every call in the account.
+     * - `{"type":"unsubscribe","call_id":"<uuid>"}` stops following a call (or the
+     *   account-wide stream when `call_id` is omitted).
+     * - `{"type":"ping"}`: the server answers `pong`.
+     *
+     * **Server → client**: every frame is an envelope
+     * `{"v":1,"type":"<event>","call_id":"<uuid>","seq":42,"ts":1767225600000,"data":{...}}`.
+     * `seq` increases by one per frame on a connection, so a gap means frames were
+     * dropped. Per-call event types: `status`, `error`, `transcript`, `interim`,
+     * `tts`, `tts_word`, `speech`, `turn`, `node_transition`, `recording`,
+     * `voicemail`. Account-wide event types: `call.created`, `call.status`,
+     * `call.ended`. Under backpressure only `interim`, `tts` and `tts_word` frames
+     * may be dropped. Events of one call can arrive out of order across types;
+     * do not rely on cross-type ordering.
+     *
+     * The server pings every 25 seconds and closes an idle connection after 5
+     * minutes without any inbound frame.
+     *
+     * @param {CallsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Talkif.UnauthorizedError}
+     * @throws {@link Talkif.ForbiddenError}
+     * @throws {@link Talkif.TooManyRequestsError}
+     * @throws {@link Talkif.InternalServerError}
+     * @throws {@link Talkif.ServiceUnavailableError}
+     * @throws {@link errors.TalkifError}
+     * @throws {@link errors.TalkifTimeoutError}
+     *
+     * @example
+     *     await client.calls.streamCallEvents()
+     */
+    public streamCallEvents(requestOptions?: CallsClient.RequestOptions): core.HttpResponsePromise<void> {
+        return core.HttpResponsePromise.fromPromise(this.__streamCallEvents(requestOptions));
+    }
+
+    private async __streamCallEvents(requestOptions?: CallsClient.RequestOptions): Promise<core.WithRawResponse<void>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.TalkifEnvironment.Production,
+                "api/v1/ws/events",
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: undefined, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 401:
+                    throw new Talkif.UnauthorizedError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Talkif.ForbiddenError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new Talkif.TooManyRequestsError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Talkif.InternalServerError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 503:
+                    throw new Talkif.ServiceUnavailableError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.TalkifError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(_response.error, _response.rawResponse, "GET", "/api/v1/ws/events");
     }
 }

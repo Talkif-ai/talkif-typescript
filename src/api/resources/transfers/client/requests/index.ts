@@ -11,6 +11,7 @@ export type { GetMemberAvailabilityRequest } from "./GetMemberAvailabilityReques
 export type { GetMemberHoursRequest } from "./GetMemberHoursRequest.js";
 export type { GetMemberTagsRequest } from "./GetMemberTagsRequest.js";
 export type { GetOfferRequest } from "./GetOfferRequest.js";
+export type { GetTransferMemberStatsRequest } from "./GetTransferMemberStatsRequest.js";
 export type { ListDeliveriesRequest } from "./ListDeliveriesRequest.js";
 export type { ListDestinationsRequest } from "./ListDestinationsRequest.js";
 export type { ListGroupsRequest } from "./ListGroupsRequest.js";

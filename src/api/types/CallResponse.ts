@@ -31,7 +31,15 @@ export interface CallResponse {
     /** LLM completion (output) tokens generated */
     completionTokens?: (number | null) | undefined;
     contact?: (Talkif.ContactBrief | null) | undefined;
-    /** Total call cost in USD (string for decimal precision) */
+    /**
+     * Total cost in USD of everything billed for this call (string for
+     * decimal precision): the conversation itself (phone line, speech,
+     * language model, platform) and what is billed for the call on its own,
+     * such as voicemail detection, in-call AI decisions, transfer legs, call
+     * analysis, the post-transfer transcript and recording storage. A charge
+     * billed later (recording storage, billed when the recording is deleted
+     * or expires) is added when it is billed.
+     */
     cost?: (string | null) | undefined;
     /** When the call record was created */
     createdAt: string;

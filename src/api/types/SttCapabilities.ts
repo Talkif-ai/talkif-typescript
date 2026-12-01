@@ -4,6 +4,11 @@
  * STT model capabilities
  */
 export interface SttCapabilities {
+    /**
+     * Can take the agent's spoken replies as text (`agentText` on the flow's
+     * STT service), so it recognizes names and numbers the agent said
+     */
+    agentText: boolean;
     /** Supports speaker diarization */
     diarization: boolean;
     /** Supports multiple languages in same audio */

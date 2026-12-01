@@ -15,6 +15,7 @@ export interface FlowResponse {
     analysisOverride: string;
     /** Phone numbers currently connected to this flow */
     connectedPhones: Talkif.ConnectedPhoneSummary[];
+    connectors?: (Talkif.FlowConnectors | null) | undefined;
     /** Timestamp when the flow was created */
     createdAt: string;
     /** Description of the flow's purpose */

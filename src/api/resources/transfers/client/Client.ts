@@ -1582,6 +1582,118 @@ export class TransfersClient {
     }
 
     /**
+     * How the people of your team handled transferred calls over a period: per
+     * person and for the team, how many times a transfer rang them, how many
+     * they answered, declined or missed, the median time to answer, and the
+     * live calls they listened in on or took over. Every member of your
+     * organization is listed, also without activity; anyone else rung in this
+     * account during the period (for example someone who has left) follows,
+     * without `memberId`. Days are UTC days.
+     *
+     * @param {Talkif.GetTransferMemberStatsRequest} request
+     * @param {TransfersClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Talkif.BadRequestError}
+     * @throws {@link Talkif.UnauthorizedError}
+     * @throws {@link Talkif.ForbiddenError}
+     * @throws {@link Talkif.TooManyRequestsError}
+     * @throws {@link Talkif.InternalServerError}
+     * @throws {@link errors.TalkifError}
+     * @throws {@link errors.TalkifTimeoutError}
+     *
+     * @example
+     *     await client.transfers.getTransferMemberStats()
+     */
+    public getTransferMemberStats(
+        request: Talkif.GetTransferMemberStatsRequest = {},
+        requestOptions?: TransfersClient.RequestOptions,
+    ): core.HttpResponsePromise<Talkif.TransferMemberStatsResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__getTransferMemberStats(request, requestOptions));
+    }
+
+    private async __getTransferMemberStats(
+        request: Talkif.GetTransferMemberStatsRequest = {},
+        requestOptions?: TransfersClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Talkif.TransferMemberStatsResponse>> {
+        const { period } = request;
+        const _queryParams: Record<string, unknown> = {
+            period: period != null ? period : undefined,
+        };
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.TalkifEnvironment.Production,
+                "api/v1/transfers/members/stats",
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url
+                .queryBuilder()
+                .addMany(_queryParams)
+                .mergeAdditional(requestOptions?.queryParams)
+                .build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Talkif.TransferMemberStatsResponse, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Talkif.BadRequestError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 401:
+                    throw new Talkif.UnauthorizedError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Talkif.ForbiddenError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new Talkif.TooManyRequestsError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Talkif.InternalServerError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.TalkifError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/api/v1/transfers/members/stats",
+        );
+    }
+
+    /**
      * Whether the member takes transferred calls: `available`, `away` or
      * `offline` (with the end time, who set it, and whether they are on a call
      * right now). An away/offline whose end time passed reads as `available`.

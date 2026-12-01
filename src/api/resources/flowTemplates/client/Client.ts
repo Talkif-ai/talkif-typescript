@@ -27,7 +27,7 @@ export class FlowTemplatesClient {
     }
 
     /**
-     * GET /api/v1/flow-templates
+     * Returns the ready-made voice agent templates every account can start from, in display order, a page at a time: name, slug, description, category, tags and the flow definition. Needs no sign-in.
      *
      * @param {Talkif.ListSystemTemplatesRequest} request
      * @param {FlowTemplatesClient.RequestOptions} requestOptions - Request-specific configuration.
@@ -92,10 +92,204 @@ export class FlowTemplatesClient {
     }
 
     /**
-     * GET /api/v1/flow-templates/:slug
+     * Returns the templates saved in this account (system templates are listed
+     * by `GET /api/v1/flow-templates`).
      *
-     * Note: This is a public endpoint that doesn't require auth, but if the user is logged in,
-     * they can also see their account-specific templates
+     * @param {Talkif.ListAccountTemplatesRequest} request
+     * @param {FlowTemplatesClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Talkif.UnauthorizedError}
+     * @throws {@link Talkif.ForbiddenError}
+     * @throws {@link Talkif.TooManyRequestsError}
+     * @throws {@link Talkif.InternalServerError}
+     * @throws {@link errors.TalkifError}
+     * @throws {@link errors.TalkifTimeoutError}
+     *
+     * @example
+     *     await client.flowTemplates.listAccountTemplates()
+     */
+    public listAccountTemplates(
+        request: Talkif.ListAccountTemplatesRequest = {},
+        requestOptions?: FlowTemplatesClient.RequestOptions,
+    ): core.HttpResponsePromise<Talkif.FlowTemplateListResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__listAccountTemplates(request, requestOptions));
+    }
+
+    private async __listAccountTemplates(
+        request: Talkif.ListAccountTemplatesRequest = {},
+        requestOptions?: FlowTemplatesClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Talkif.FlowTemplateListResponse>> {
+        const { category, limit, offset } = request;
+        const _queryParams: Record<string, unknown> = {
+            category,
+            limit,
+            offset,
+        };
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.TalkifEnvironment.Production,
+                "api/v1/flow-templates/custom",
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url
+                .queryBuilder()
+                .addMany(_queryParams)
+                .mergeAdditional(requestOptions?.queryParams)
+                .build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Talkif.FlowTemplateListResponse, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 401:
+                    throw new Talkif.UnauthorizedError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Talkif.ForbiddenError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new Talkif.TooManyRequestsError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Talkif.InternalServerError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.TalkifError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(_response.error, _response.rawResponse, "GET", "/api/v1/flow-templates/custom");
+    }
+
+    /**
+     * Deletes a template saved in this account. Flows created from it are not
+     * affected.
+     *
+     * @param {Talkif.DeleteAccountTemplateRequest} request
+     * @param {FlowTemplatesClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Talkif.UnauthorizedError}
+     * @throws {@link Talkif.ForbiddenError}
+     * @throws {@link Talkif.NotFoundError}
+     * @throws {@link Talkif.TooManyRequestsError}
+     * @throws {@link Talkif.InternalServerError}
+     * @throws {@link errors.TalkifError}
+     * @throws {@link errors.TalkifTimeoutError}
+     *
+     * @example
+     *     await client.flowTemplates.deleteAccountTemplate({
+     *         templateId: "templateId"
+     *     })
+     */
+    public deleteAccountTemplate(
+        request: Talkif.DeleteAccountTemplateRequest,
+        requestOptions?: FlowTemplatesClient.RequestOptions,
+    ): core.HttpResponsePromise<Talkif.TemplateDeletedResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__deleteAccountTemplate(request, requestOptions));
+    }
+
+    private async __deleteAccountTemplate(
+        request: Talkif.DeleteAccountTemplateRequest,
+        requestOptions?: FlowTemplatesClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Talkif.TemplateDeletedResponse>> {
+        const { templateId } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.TalkifEnvironment.Production,
+                `api/v1/flow-templates/custom/${core.url.encodePathParam(templateId)}`,
+            ),
+            method: "DELETE",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Talkif.TemplateDeletedResponse, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 401:
+                    throw new Talkif.UnauthorizedError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Talkif.ForbiddenError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Talkif.NotFoundError(_response.error.body as Talkif.ErrorResponse, _response.rawResponse);
+                case 429:
+                    throw new Talkif.TooManyRequestsError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Talkif.InternalServerError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.TalkifError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "DELETE",
+            "/api/v1/flow-templates/custom/{templateId}",
+        );
+    }
+
+    /**
+     * Returns one ready-made voice agent template by its slug, with its flow definition. Needs no sign-in.
      *
      * @param {Talkif.GetFlowTemplateRequest} request
      * @param {FlowTemplatesClient.RequestOptions} requestOptions - Request-specific configuration.
@@ -262,6 +456,115 @@ export class FlowTemplatesClient {
             _response.rawResponse,
             "POST",
             "/api/v1/flows/from-template/{templateSlug}",
+        );
+    }
+
+    /**
+     * Saves the flow's current definition as a template private to this account.
+     *
+     * @param {Talkif.SaveAsTemplateRequest} request
+     * @param {FlowTemplatesClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Talkif.BadRequestError}
+     * @throws {@link Talkif.UnauthorizedError}
+     * @throws {@link Talkif.ForbiddenError}
+     * @throws {@link Talkif.NotFoundError}
+     * @throws {@link Talkif.TooManyRequestsError}
+     * @throws {@link Talkif.InternalServerError}
+     * @throws {@link errors.TalkifError}
+     * @throws {@link errors.TalkifTimeoutError}
+     *
+     * @example
+     *     await client.flowTemplates.saveFlowAsTemplate({
+     *         flowId: "flowId",
+     *         category: "support",
+     *         name: "My Custom Support Flow"
+     *     })
+     */
+    public saveFlowAsTemplate(
+        request: Talkif.SaveAsTemplateRequest,
+        requestOptions?: FlowTemplatesClient.RequestOptions,
+    ): core.HttpResponsePromise<Talkif.FlowTemplate> {
+        return core.HttpResponsePromise.fromPromise(this.__saveFlowAsTemplate(request, requestOptions));
+    }
+
+    private async __saveFlowAsTemplate(
+        request: Talkif.SaveAsTemplateRequest,
+        requestOptions?: FlowTemplatesClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Talkif.FlowTemplate>> {
+        const { flowId, ..._body } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.TalkifEnvironment.Production,
+                `api/v1/flows/${core.url.encodePathParam(flowId)}/save-as-template`,
+            ),
+            method: "POST",
+            headers: _headers,
+            contentType: "application/json",
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: mergeAdditionalBodyParameters(_body, requestOptions?.additionalBodyParameters),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Talkif.FlowTemplate, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Talkif.BadRequestError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 401:
+                    throw new Talkif.UnauthorizedError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Talkif.ForbiddenError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Talkif.NotFoundError(_response.error.body as Talkif.ErrorResponse, _response.rawResponse);
+                case 429:
+                    throw new Talkif.TooManyRequestsError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Talkif.InternalServerError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.TalkifError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "POST",
+            "/api/v1/flows/{flowId}/save-as-template",
         );
     }
 }

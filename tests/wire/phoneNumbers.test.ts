@@ -129,6 +129,130 @@ describe("PhoneNumbersClient", () => {
         }).rejects.toThrow(Talkif.InternalServerError);
     });
 
+    test("get_owned_numbers (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            meta: { limit: 20, offset: 0, total: 142 },
+            phoneNumbers: [
+                {
+                    accountId: "550e8400-e29b-41d4-a716-446655440000",
+                    billingStatus: "active",
+                    canInitiateCalls: true,
+                    capabilities: ["SMS"],
+                    channelType: "pstn",
+                    connectedAt: "2024-01-15T09:30:00Z",
+                    connectedFlow: { id: "550e8400-e29b-41d4-a716-446655440000", name: "Appointment Reminder" },
+                    createdAt: "2026-01-15T10:30:00Z",
+                    friendlyName: "friendlyName",
+                    id: "550e8400-e29b-41d4-a716-446655440000",
+                    isVerified: true,
+                    monthlyCost: "1.00",
+                    nextBillingDate: "2024-01-15T09:30:00Z",
+                    phoneNumber: "+15551234567",
+                    providerId: "550e8400-e29b-41d4-a716-446655440000",
+                    providerPhoneId: "PN1234567890abcdef1234567890abcdef",
+                    purchasedAt: "2026-01-15T10:30:00Z",
+                    recordingOverride: "do-not-record",
+                    releasedAt: "2024-01-15T09:30:00Z",
+                    status: "ACTIVE",
+                    twilioEdge: "ashburn",
+                    twilioRegion: "us1",
+                    updatedAt: "2026-01-15T10:30:00Z",
+                    verifiedAt: "2024-01-15T09:30:00Z",
+                },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/phone/numbers/owned")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.phoneNumbers.getOwnedNumbers();
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("get_owned_numbers (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/phone/numbers/owned")
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.phoneNumbers.getOwnedNumbers();
+        }).rejects.toThrow(Talkif.UnauthorizedError);
+    });
+
+    test("get_owned_numbers (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/phone/numbers/owned")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.phoneNumbers.getOwnedNumbers();
+        }).rejects.toThrow(Talkif.ForbiddenError);
+    });
+
+    test("get_owned_numbers (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/phone/numbers/owned")
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.phoneNumbers.getOwnedNumbers();
+        }).rejects.toThrow(Talkif.TooManyRequestsError);
+    });
+
+    test("get_owned_numbers (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/phone/numbers/owned")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.phoneNumbers.getOwnedNumbers();
+        }).rejects.toThrow(Talkif.InternalServerError);
+    });
+
     test("list_available_numbers (1)", async () => {
         const server = mockServerPool.createServer();
         const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
@@ -223,6 +347,28 @@ describe("PhoneNumbersClient", () => {
             .mockEndpoint()
             .get("/api/v1/phone/numbers/twilio/available")
             .respondWith()
+            .statusCode(422)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.phoneNumbers.listAvailableNumbers({
+                providerId: "providerId",
+                countryCode: "countryCode",
+            });
+        }).rejects.toThrow(Talkif.UnprocessableEntityError);
+    });
+
+    test("list_available_numbers (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/phone/numbers/twilio/available")
+            .respondWith()
             .statusCode(429)
             .jsonBody(rawResponseBody)
             .build();
@@ -235,7 +381,7 @@ describe("PhoneNumbersClient", () => {
         }).rejects.toThrow(Talkif.TooManyRequestsError);
     });
 
-    test("list_available_numbers (5)", async () => {
+    test("list_available_numbers (6)", async () => {
         const server = mockServerPool.createServer();
         const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
 
@@ -261,17 +407,22 @@ describe("PhoneNumbersClient", () => {
         const server = mockServerPool.createServer();
         const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
 
+        const rawResponseBody = {
+            countries: [{ country: "United States", country_code: "US", number_types: ["local", "toll_free"] }],
+        };
+
         server
             .mockEndpoint()
             .get("/api/v1/phone/numbers/twilio/available-countries")
             .respondWith()
             .statusCode(200)
+            .jsonBody(rawResponseBody)
             .build();
 
         const response = await client.phoneNumbers.listAvailableCountries({
             providerId: "providerId",
         });
-        expect(response).toEqual(undefined);
+        expect(response).toEqual(rawResponseBody);
     });
 
     test("list_available_countries (2)", async () => {
@@ -363,10 +514,10 @@ describe("PhoneNumbersClient", () => {
         const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
 
         const rawResponseBody = {
-            countryCode: "US",
-            countryName: "United States",
-            pricePerMonth: "1.00",
-            priceUnit: "USD",
+            country: "United States",
+            iso_country: "US",
+            phone_number_prices: [{ base_price: "1.15", current_price: "1.15", number_type: "local" }],
+            price_unit: "USD",
         };
 
         server
@@ -1109,6 +1260,27 @@ describe("PhoneNumbersClient", () => {
             .mockEndpoint()
             .delete("/api/v1/phone/numbers/id")
             .respondWith()
+            .statusCode(409)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.phoneNumbers.releasePhoneNumber({
+                id: "id",
+            });
+        }).rejects.toThrow(Talkif.ConflictError);
+    });
+
+    test("release_phone_number (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .delete("/api/v1/phone/numbers/id")
+            .respondWith()
             .statusCode(429)
             .jsonBody(rawResponseBody)
             .build();
@@ -1120,7 +1292,7 @@ describe("PhoneNumbersClient", () => {
         }).rejects.toThrow(Talkif.TooManyRequestsError);
     });
 
-    test("release_phone_number (6)", async () => {
+    test("release_phone_number (7)", async () => {
         const server = mockServerPool.createServer();
         const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
 
@@ -1136,6 +1308,148 @@ describe("PhoneNumbersClient", () => {
 
         await expect(async () => {
             return await client.phoneNumbers.releasePhoneNumber({
+                id: "id",
+            });
+        }).rejects.toThrow(Talkif.InternalServerError);
+    });
+
+    test("get_phone_number_usage (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            campaigns: [{ id: "550e8400-e29b-41d4-a716-446655440000", name: "October follow-up", status: "draft" }],
+            canRelease: false,
+            inboundFlow: { id: "550e8400-e29b-41d4-a716-446655440000", name: "Receptionist" },
+            metaLeadForms: [
+                {
+                    enabled: true,
+                    formId: "1234567890123456",
+                    formName: "Spring campaign",
+                    integrationId: "550e8400-e29b-41d4-a716-446655440000",
+                    mappingId: "550e8400-e29b-41d4-a716-446655440000",
+                    pageConnected: true,
+                    pageName: "Talkif",
+                },
+            ],
+            phoneNumberId: "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+            schedules: [{ id: "550e8400-e29b-41d4-a716-446655440000", name: "Weekly check-in", status: "active" }],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/phone/numbers/id/usage")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.phoneNumbers.getPhoneNumberUsage({
+            id: "id",
+        });
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("get_phone_number_usage (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/phone/numbers/id/usage")
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.phoneNumbers.getPhoneNumberUsage({
+                id: "id",
+            });
+        }).rejects.toThrow(Talkif.UnauthorizedError);
+    });
+
+    test("get_phone_number_usage (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/phone/numbers/id/usage")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.phoneNumbers.getPhoneNumberUsage({
+                id: "id",
+            });
+        }).rejects.toThrow(Talkif.ForbiddenError);
+    });
+
+    test("get_phone_number_usage (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/phone/numbers/id/usage")
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.phoneNumbers.getPhoneNumberUsage({
+                id: "id",
+            });
+        }).rejects.toThrow(Talkif.NotFoundError);
+    });
+
+    test("get_phone_number_usage (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/phone/numbers/id/usage")
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.phoneNumbers.getPhoneNumberUsage({
+                id: "id",
+            });
+        }).rejects.toThrow(Talkif.TooManyRequestsError);
+    });
+
+    test("get_phone_number_usage (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/phone/numbers/id/usage")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.phoneNumbers.getPhoneNumberUsage({
                 id: "id",
             });
         }).rejects.toThrow(Talkif.InternalServerError);

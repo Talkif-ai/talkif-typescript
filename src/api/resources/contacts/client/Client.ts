@@ -46,7 +46,20 @@ export class ContactsClient {
     ): Promise<core.Page<Talkif.Contact, Talkif.ContactListResponse>> {
         const list = core.HttpResponsePromise.interceptFunction(
             async (request: Talkif.ListContactsRequest): Promise<core.WithRawResponse<Talkif.ContactListResponse>> => {
-                const { limit, offset, search, tag, tags, tagMode, company, includeDeleted } = request;
+                const {
+                    limit,
+                    offset,
+                    search,
+                    tag,
+                    tags,
+                    tagMode,
+                    company,
+                    includeDeleted,
+                    sortBy,
+                    sortDirection,
+                    lastContactedAfter,
+                    lastContactedBefore,
+                } = request;
                 const _queryParams: Record<string, unknown> = {
                     limit,
                     offset,
@@ -56,6 +69,10 @@ export class ContactsClient {
                     tagMode,
                     company,
                     includeDeleted,
+                    sortBy: sortBy != null ? sortBy : undefined,
+                    sortDirection: sortDirection != null ? sortDirection : undefined,
+                    lastContactedAfter,
+                    lastContactedBefore,
                 };
                 const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
                 const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
@@ -428,6 +445,112 @@ export class ContactsClient {
         }
 
         return handleNonStatusCodeError(_response.error, _response.rawResponse, "POST", "/api/v1/contacts/import");
+    }
+
+    /**
+     * Parses and validates an import exactly like `POST /api/v1/contacts/import`
+     * and reports what would be created, updated or skipped, without saving
+     * anything.
+     *
+     * @param {Talkif.ImportRequest} request
+     * @param {ContactsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Talkif.BadRequestError}
+     * @throws {@link Talkif.UnauthorizedError}
+     * @throws {@link Talkif.ForbiddenError}
+     * @throws {@link Talkif.TooManyRequestsError}
+     * @throws {@link Talkif.InternalServerError}
+     * @throws {@link errors.TalkifError}
+     * @throws {@link errors.TalkifTimeoutError}
+     *
+     * @example
+     *     await client.contacts.previewImport({
+     *         fileContent: "Sm9obiBEb2UsKzE1NTUxMjM0NTY3",
+     *         format: "vcf"
+     *     })
+     */
+    public previewImport(
+        request: Talkif.ImportRequest,
+        requestOptions?: ContactsClient.RequestOptions,
+    ): core.HttpResponsePromise<Talkif.ImportResult> {
+        return core.HttpResponsePromise.fromPromise(this.__previewImport(request, requestOptions));
+    }
+
+    private async __previewImport(
+        request: Talkif.ImportRequest,
+        requestOptions?: ContactsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Talkif.ImportResult>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.TalkifEnvironment.Production,
+                "api/v1/contacts/import/preview",
+            ),
+            method: "POST",
+            headers: _headers,
+            contentType: "application/json",
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: mergeAdditionalBodyParameters(request, requestOptions?.additionalBodyParameters),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Talkif.ImportResult, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Talkif.BadRequestError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 401:
+                    throw new Talkif.UnauthorizedError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Talkif.ForbiddenError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new Talkif.TooManyRequestsError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Talkif.InternalServerError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.TalkifError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "POST",
+            "/api/v1/contacts/import/preview",
+        );
     }
 
     /**

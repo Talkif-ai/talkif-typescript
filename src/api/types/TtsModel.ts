@@ -13,7 +13,7 @@ export interface TtsModel {
     description?: (string | null) | undefined;
     /** Supported languages */
     languages: Talkif.LanguageInfo[];
-    /** Model identifier (e.g., "eleven_turbo_v2_5") */
+    /** Model identifier (e.g., "eleven_v4_turbo") */
     modelId: string;
     /** Display name (e.g., "Turbo v2.5") */
     name: string;

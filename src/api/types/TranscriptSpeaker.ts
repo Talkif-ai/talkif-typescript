@@ -5,5 +5,6 @@ export const TranscriptSpeaker = {
     Ai: "ai",
     Human: "human",
     Colleague: "colleague",
+    Participant: "participant",
 } as const;
 export type TranscriptSpeaker = (typeof TranscriptSpeaker)[keyof typeof TranscriptSpeaker];

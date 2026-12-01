@@ -43,13 +43,13 @@ export class PublicCallsClient {
      */
     public createCall(
         requestOptions?: PublicCallsClient.RequestOptions,
-    ): core.HttpResponsePromise<Talkif.CreateWebRtcCallResponse> {
+    ): core.HttpResponsePromise<Talkif.PublicCreateCallResponse> {
         return core.HttpResponsePromise.fromPromise(this.__createCall(requestOptions));
     }
 
     private async __createCall(
         requestOptions?: PublicCallsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Talkif.CreateWebRtcCallResponse>> {
+    ): Promise<core.WithRawResponse<Talkif.PublicCreateCallResponse>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -73,7 +73,7 @@ export class PublicCallsClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Talkif.CreateWebRtcCallResponse, rawResponse: _response.rawResponse };
+            return { data: _response.body as Talkif.PublicCreateCallResponse, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
@@ -123,12 +123,19 @@ export class PublicCallsClient {
     }
 
     /**
+     * The STUN and TURN servers of the session's call, with credentials valid
+     * for the call's maximum duration. Every request for the same call returns
+     * the same servers (with the time they have left); the create-call response
+     * carries them as well. A request sent while the call is still being created
+     * waits a few seconds for it. A session without a live call gets `conflict`.
+     *
      * GET /api/v1/public/calls/ice-servers
      *
      * @param {PublicCallsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Talkif.UnauthorizedError}
      * @throws {@link Talkif.ForbiddenError}
+     * @throws {@link Talkif.ConflictError}
      * @throws {@link Talkif.TooManyRequestsError}
      * @throws {@link Talkif.InternalServerError}
      * @throws {@link Talkif.ServiceUnavailableError}
@@ -185,6 +192,8 @@ export class PublicCallsClient {
                         _response.error.body as Talkif.ErrorResponse,
                         _response.rawResponse,
                     );
+                case 409:
+                    throw new Talkif.ConflictError(_response.error.body as Talkif.ErrorResponse, _response.rawResponse);
                 case 429:
                     throw new Talkif.TooManyRequestsError(
                         _response.error.body as Talkif.ErrorResponse,
@@ -501,7 +510,7 @@ export class PublicCallsClient {
     /**
      * POST /api/v1/public/calls/{callId}/offer
      *
-     * @param {Talkif.WebRtcOfferRequest} request
+     * @param {Talkif.RelayOfferRequest} request
      * @param {PublicCallsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Talkif.UnauthorizedError}
@@ -517,21 +526,23 @@ export class PublicCallsClient {
      * @example
      *     await client.publicCalls.relayOffer({
      *         callId: "callId",
-     *         sdp: "v=0\r\no=- 0 0 IN IP4 127.0.0.1\r\n..."
+     *         body: {
+     *             sdp: "v=0\r\no=- 0 0 IN IP4 127.0.0.1\r\n..."
+     *         }
      *     })
      */
     public relayOffer(
-        request: Talkif.WebRtcOfferRequest,
+        request: Talkif.RelayOfferRequest,
         requestOptions?: PublicCallsClient.RequestOptions,
-    ): core.HttpResponsePromise<Talkif.WebRtcOfferResponse> {
+    ): core.HttpResponsePromise<Talkif.PublicOfferResponse> {
         return core.HttpResponsePromise.fromPromise(this.__relayOffer(request, requestOptions));
     }
 
     private async __relayOffer(
-        request: Talkif.WebRtcOfferRequest,
+        request: Talkif.RelayOfferRequest,
         requestOptions?: PublicCallsClient.RequestOptions,
-    ): Promise<core.WithRawResponse<Talkif.WebRtcOfferResponse>> {
-        const { callId, ..._body } = request;
+    ): Promise<core.WithRawResponse<Talkif.PublicOfferResponse>> {
+        const { callId, body: _body } = request;
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -558,7 +569,7 @@ export class PublicCallsClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: _response.body as Talkif.WebRtcOfferResponse, rawResponse: _response.rawResponse };
+            return { data: _response.body as Talkif.PublicOfferResponse, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {

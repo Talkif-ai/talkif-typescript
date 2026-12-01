@@ -18,15 +18,25 @@ export interface UpdateFlowRequest {
     definition?: Talkif.FlowDefinition | null;
     /** Updated description (max 1000 characters) */
     description?: string | null;
+    /**
+     * Save only if the flow has not changed since you read it: send the
+     * `updatedAt` from your last read. If anyone saved in between, the update
+     * is rejected with 409 `flow_version_conflict` and nothing changes.
+     * Compared to the millisecond. Omit to save unconditionally.
+     */
+    expectedUpdatedAt?: string | null;
     /** Visual builder layout. Opaque to the API; stored and returned as-is. */
     layout?: Record<string, unknown> | null;
     maxCallDuration?: Talkif.MaxCallDurationSettings | null;
     /** Updated display name (1-255 characters) */
     name?: string | null;
+    postCallNotifications?: Talkif.PostCallNotifications | null;
     /** Recording behavior override: "use_account_default", "enabled", or "disabled" */
     recordingOverride?: string | null;
     /** Updated tags for filtering and organization (max 10) */
     tags?: string[] | null;
+    /** Transcribe the rest of a transferred call from the call recording after the agent leaves (off by default; needs recording on; billed per started minute of that audio at the speech-to-text rate) */
+    transcribeAfterTransfer?: boolean | null;
     userIdle?: Talkif.UserIdleSettings | null;
     /** Enable voicemail detection for this flow (outbound Twilio calls only) */
     voicemailEnabled?: boolean | null;

@@ -24,6 +24,8 @@ describe("CampaignsClient", () => {
                     flowName: "Q1 Outreach Script",
                     flowVersion: "flowVersion",
                     fromPhoneNumber: "+15551234567",
+                    heldUntil: "2026-11-20T00:00:00Z",
+                    holdReason: "daily_spend_cap",
                     id: "550e8400-e29b-41d4-a716-446655440000",
                     latestCallTime: "17:00",
                     metrics: {
@@ -151,6 +153,8 @@ describe("CampaignsClient", () => {
             flowName: "Q1 Outreach Script",
             flowVersion: "flowVersion",
             fromPhoneNumber: "+15551234567",
+            heldUntil: "2026-11-20T00:00:00Z",
+            holdReason: "daily_spend_cap",
             id: "550e8400-e29b-41d4-a716-446655440000",
             latestCallTime: "17:00",
             metrics: {
@@ -353,6 +357,109 @@ describe("CampaignsClient", () => {
         }).rejects.toThrow(Talkif.InternalServerError);
     });
 
+    test("campaign_status_counts (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            canceled: 1000000,
+            completed: 1000000,
+            draft: 1000000,
+            draining: 1000000,
+            paused: 1000000,
+            pending: 1000000,
+            running: 1000000,
+            total: 42,
+        };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/campaigns/counts")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.campaigns.campaignStatusCounts();
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("campaign_status_counts (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/campaigns/counts")
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.campaigns.campaignStatusCounts();
+        }).rejects.toThrow(Talkif.UnauthorizedError);
+    });
+
+    test("campaign_status_counts (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/campaigns/counts")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.campaigns.campaignStatusCounts();
+        }).rejects.toThrow(Talkif.ForbiddenError);
+    });
+
+    test("campaign_status_counts (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/campaigns/counts")
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.campaigns.campaignStatusCounts();
+        }).rejects.toThrow(Talkif.TooManyRequestsError);
+    });
+
+    test("campaign_status_counts (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/campaigns/counts")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.campaigns.campaignStatusCounts();
+        }).rejects.toThrow(Talkif.InternalServerError);
+    });
+
     test("get_campaign (1)", async () => {
         const server = mockServerPool.createServer();
         const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
@@ -372,6 +479,8 @@ describe("CampaignsClient", () => {
             flowName: "Q1 Outreach Script",
             flowVersion: "flowVersion",
             fromPhoneNumber: "+15551234567",
+            heldUntil: "2026-11-20T00:00:00Z",
+            holdReason: "daily_spend_cap",
             id: "550e8400-e29b-41d4-a716-446655440000",
             latestCallTime: "17:00",
             metrics: {
@@ -544,6 +653,8 @@ describe("CampaignsClient", () => {
             flowName: "Q1 Outreach Script",
             flowVersion: "flowVersion",
             fromPhoneNumber: "+15551234567",
+            heldUntil: "2026-11-20T00:00:00Z",
+            holdReason: "daily_spend_cap",
             id: "550e8400-e29b-41d4-a716-446655440000",
             latestCallTime: "17:00",
             metrics: {

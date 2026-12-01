@@ -13,7 +13,7 @@ export interface SttModel {
     description?: (string | null) | undefined;
     /** Supported languages */
     languages: Talkif.LanguageInfo[];
-    /** Model identifier (e.g., "nova-2") */
+    /** Model identifier (e.g., "nova-3-general") */
     modelId: string;
     /** Display name (e.g., "Nova 2") */
     name: string;

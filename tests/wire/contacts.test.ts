@@ -546,6 +546,175 @@ describe("ContactsClient", () => {
         }).rejects.toThrow(Talkif.InternalServerError);
     });
 
+    test("preview_import (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { fileContent: "Sm9obiBEb2UsKzE1NTUxMjM0NTY3", format: "vcf" };
+        const rawResponseBody = {
+            errors: [
+                {
+                    contactName: "Jane Smith",
+                    message: "Invalid phone format: 555-1234. Must be E.164 format (e.g., +15551234567)",
+                    phone: "+15551234567",
+                    reason: "INVALID_PHONE_FORMAT",
+                    row: 7,
+                },
+            ],
+            failed: 15,
+            imported: 120,
+            preview: [
+                {
+                    company: "Acme Corp",
+                    email: "jane@example.com",
+                    interests: ["healthcare", "scheduling"],
+                    language: "en",
+                    name: "Jane Smith",
+                    notes: "notes",
+                    occupation: "Product Manager",
+                    primaryPhone: "+15551234567",
+                    secondaryPhones: ["+15559876543"],
+                    tags: ["vip", "priority"],
+                    timezone: "America/New_York",
+                },
+            ],
+            skipped: 15,
+            skippedPreview: [
+                { name: "Jane Smith", phone: "+15551234567", reason: "Duplicate phone number already exists", row: 3 },
+            ],
+            totalRows: 150,
+        };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/contacts/import/preview")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.contacts.previewImport({
+            fileContent: "Sm9obiBEb2UsKzE1NTUxMjM0NTY3",
+            format: "vcf",
+        });
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("preview_import (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { fileContent: "fileContent", format: "vcf" };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/contacts/import/preview")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.contacts.previewImport({
+                fileContent: "fileContent",
+                format: "vcf",
+            });
+        }).rejects.toThrow(Talkif.BadRequestError);
+    });
+
+    test("preview_import (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { fileContent: "fileContent", format: "vcf" };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/contacts/import/preview")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.contacts.previewImport({
+                fileContent: "fileContent",
+                format: "vcf",
+            });
+        }).rejects.toThrow(Talkif.UnauthorizedError);
+    });
+
+    test("preview_import (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { fileContent: "fileContent", format: "vcf" };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/contacts/import/preview")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.contacts.previewImport({
+                fileContent: "fileContent",
+                format: "vcf",
+            });
+        }).rejects.toThrow(Talkif.ForbiddenError);
+    });
+
+    test("preview_import (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { fileContent: "fileContent", format: "vcf" };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/contacts/import/preview")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.contacts.previewImport({
+                fileContent: "fileContent",
+                format: "vcf",
+            });
+        }).rejects.toThrow(Talkif.TooManyRequestsError);
+    });
+
+    test("preview_import (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { fileContent: "fileContent", format: "vcf" };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/contacts/import/preview")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.contacts.previewImport({
+                fileContent: "fileContent",
+                format: "vcf",
+            });
+        }).rejects.toThrow(Talkif.InternalServerError);
+    });
+
     test("search_by_phone (1)", async () => {
         const server = mockServerPool.createServer();
         const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });

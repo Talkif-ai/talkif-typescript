@@ -123,6 +123,103 @@ export class PhoneNumbersClient {
     }
 
     /**
+     * Returns the account's active and pending phone numbers (released numbers
+     * are excluded), with their connected flows.
+     *
+     * @param {Talkif.GetOwnedNumbersRequest} request
+     * @param {PhoneNumbersClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Talkif.UnauthorizedError}
+     * @throws {@link Talkif.ForbiddenError}
+     * @throws {@link Talkif.TooManyRequestsError}
+     * @throws {@link Talkif.InternalServerError}
+     * @throws {@link errors.TalkifError}
+     * @throws {@link errors.TalkifTimeoutError}
+     *
+     * @example
+     *     await client.phoneNumbers.getOwnedNumbers()
+     */
+    public getOwnedNumbers(
+        request: Talkif.GetOwnedNumbersRequest = {},
+        requestOptions?: PhoneNumbersClient.RequestOptions,
+    ): core.HttpResponsePromise<Talkif.PhoneNumberListResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__getOwnedNumbers(request, requestOptions));
+    }
+
+    private async __getOwnedNumbers(
+        request: Talkif.GetOwnedNumbersRequest = {},
+        requestOptions?: PhoneNumbersClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Talkif.PhoneNumberListResponse>> {
+        const { limit, offset } = request;
+        const _queryParams: Record<string, unknown> = {
+            limit,
+            offset,
+        };
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.TalkifEnvironment.Production,
+                "api/v1/phone/numbers/owned",
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url
+                .queryBuilder()
+                .addMany(_queryParams)
+                .mergeAdditional(requestOptions?.queryParams)
+                .build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Talkif.PhoneNumberListResponse, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 401:
+                    throw new Talkif.UnauthorizedError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Talkif.ForbiddenError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new Talkif.TooManyRequestsError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Talkif.InternalServerError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.TalkifError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(_response.error, _response.rawResponse, "GET", "/api/v1/phone/numbers/owned");
+    }
+
+    /**
      * GET /api/v1/phone/numbers/twilio/available
      *
      * Query Parameters:
@@ -154,6 +251,7 @@ export class PhoneNumbersClient {
      *
      * @throws {@link Talkif.UnauthorizedError}
      * @throws {@link Talkif.ForbiddenError}
+     * @throws {@link Talkif.UnprocessableEntityError}
      * @throws {@link Talkif.TooManyRequestsError}
      * @throws {@link Talkif.InternalServerError}
      * @throws {@link errors.TalkifError}
@@ -266,6 +364,11 @@ export class PhoneNumbersClient {
                         _response.error.body as Talkif.ErrorResponse,
                         _response.rawResponse,
                     );
+                case 422:
+                    throw new Talkif.UnprocessableEntityError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
                 case 429:
                     throw new Talkif.TooManyRequestsError(
                         _response.error.body as Talkif.ErrorResponse,
@@ -294,8 +397,6 @@ export class PhoneNumbersClient {
     }
 
     /**
-     * GET /api/v1/phone/numbers/twilio/available-countries
-     *
      * @param {Talkif.ListAvailableCountriesRequest} request
      * @param {PhoneNumbersClient.RequestOptions} requestOptions - Request-specific configuration.
      *
@@ -314,14 +415,14 @@ export class PhoneNumbersClient {
     public listAvailableCountries(
         request: Talkif.ListAvailableCountriesRequest,
         requestOptions?: PhoneNumbersClient.RequestOptions,
-    ): core.HttpResponsePromise<void> {
+    ): core.HttpResponsePromise<Talkif.AvailableCountriesResponse> {
         return core.HttpResponsePromise.fromPromise(this.__listAvailableCountries(request, requestOptions));
     }
 
     private async __listAvailableCountries(
         request: Talkif.ListAvailableCountriesRequest,
         requestOptions?: PhoneNumbersClient.RequestOptions,
-    ): Promise<core.WithRawResponse<void>> {
+    ): Promise<core.WithRawResponse<Talkif.AvailableCountriesResponse>> {
         const { providerId } = request;
         const _queryParams: Record<string, unknown> = {
             providerId,
@@ -353,7 +454,7 @@ export class PhoneNumbersClient {
             logging: this._options.logging,
         });
         if (_response.ok) {
-            return { data: undefined, rawResponse: _response.rawResponse };
+            return { data: _response.body as Talkif.AvailableCountriesResponse, rawResponse: _response.rawResponse };
         }
 
         if (_response.error.reason === "status-code") {
@@ -396,8 +497,6 @@ export class PhoneNumbersClient {
     }
 
     /**
-     * GET /api/v1/phone/numbers/twilio/pricing
-     *
      * @param {Talkif.GetPricingRequest} request
      * @param {PhoneNumbersClient.RequestOptions} requestOptions - Request-specific configuration.
      *
@@ -500,6 +599,15 @@ export class PhoneNumbersClient {
     }
 
     /**
+     * An account can hold a limited number of rented phone numbers
+     * (`phone_number_limit_reached`, higher once the account has made a payment)
+     * and buy only a few per 24 hours (`phone_purchase_rate_limited`). Trial and
+     * other free credit pays for numbers only after the first payment, except one
+     * number in a plan's free first month.
+     *
+     * Buying needs the account owner signed in to the dashboard: an API key gets
+     * `api_key_not_allowed`.
+     *
      * POST /api/v1/phone/numbers/twilio/purchase
      *
      * @param {Talkif.PurchasePhoneNumberRequest} request
@@ -813,6 +921,7 @@ export class PhoneNumbersClient {
      * @throws {@link Talkif.UnauthorizedError}
      * @throws {@link Talkif.ForbiddenError}
      * @throws {@link Talkif.NotFoundError}
+     * @throws {@link Talkif.ConflictError}
      * @throws {@link Talkif.TooManyRequestsError}
      * @throws {@link Talkif.InternalServerError}
      * @throws {@link errors.TalkifError}
@@ -875,6 +984,8 @@ export class PhoneNumbersClient {
                     );
                 case 404:
                     throw new Talkif.NotFoundError(_response.error.body as Talkif.ErrorResponse, _response.rawResponse);
+                case 409:
+                    throw new Talkif.ConflictError(_response.error.body as Talkif.ErrorResponse, _response.rawResponse);
                 case 429:
                     throw new Talkif.TooManyRequestsError(
                         _response.error.body as Talkif.ErrorResponse,
@@ -895,6 +1006,108 @@ export class PhoneNumbersClient {
         }
 
         return handleNonStatusCodeError(_response.error, _response.rawResponse, "DELETE", "/api/v1/phone/numbers/{id}");
+    }
+
+    /**
+     * Returns the flow that answers inbound calls to the number, the Meta lead
+     * form mappings that use it as caller ID, and the unfinished campaigns and
+     * call schedules that dial from it. `canRelease` is `false` while a Meta lead
+     * form mapping uses the number: delete those mappings or point them at another
+     * number before releasing it.
+     *
+     * @param {Talkif.GetPhoneNumberUsageRequest} request
+     * @param {PhoneNumbersClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Talkif.UnauthorizedError}
+     * @throws {@link Talkif.ForbiddenError}
+     * @throws {@link Talkif.NotFoundError}
+     * @throws {@link Talkif.TooManyRequestsError}
+     * @throws {@link Talkif.InternalServerError}
+     * @throws {@link errors.TalkifError}
+     * @throws {@link errors.TalkifTimeoutError}
+     *
+     * @example
+     *     await client.phoneNumbers.getPhoneNumberUsage({
+     *         id: "id"
+     *     })
+     */
+    public getPhoneNumberUsage(
+        request: Talkif.GetPhoneNumberUsageRequest,
+        requestOptions?: PhoneNumbersClient.RequestOptions,
+    ): core.HttpResponsePromise<Talkif.PhoneNumberUsage> {
+        return core.HttpResponsePromise.fromPromise(this.__getPhoneNumberUsage(request, requestOptions));
+    }
+
+    private async __getPhoneNumberUsage(
+        request: Talkif.GetPhoneNumberUsageRequest,
+        requestOptions?: PhoneNumbersClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Talkif.PhoneNumberUsage>> {
+        const { id } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.TalkifEnvironment.Production,
+                `api/v1/phone/numbers/${core.url.encodePathParam(id)}/usage`,
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Talkif.PhoneNumberUsage, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 401:
+                    throw new Talkif.UnauthorizedError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Talkif.ForbiddenError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Talkif.NotFoundError(_response.error.body as Talkif.ErrorResponse, _response.rawResponse);
+                case 429:
+                    throw new Talkif.TooManyRequestsError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Talkif.InternalServerError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.TalkifError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/api/v1/phone/numbers/{id}/usage",
+        );
     }
 
     /**

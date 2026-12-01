@@ -7,9 +7,13 @@ export const ChargeTypeDb = {
     PhoneRental: "phone_rental",
     CallAnalysis: "call_analysis",
     VoicemailClassification: "voicemail_classification",
+    AiDecisions: "ai_decisions",
+    PostTransferTranscription: "post_transfer_transcription",
     Adjustment: "adjustment",
     Reservation: "reservation",
     RecordingStorage: "recording_storage",
     AssistantUsage: "assistant_usage",
+    TextUsage: "text_usage",
+    LlmUsage: "llm_usage",
 } as const;
 export type ChargeTypeDb = (typeof ChargeTypeDb)[keyof typeof ChargeTypeDb];

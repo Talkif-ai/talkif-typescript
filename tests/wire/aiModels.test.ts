@@ -28,8 +28,8 @@ describe("AiModelsClient", () => {
                             contextWindow: 128000,
                             deprecation: { replacedBy: "eleven_v4_turbo", retiresOn: "2026-10-13" },
                             description: "Multimodal model with strong reasoning and fast inference",
-                            modelId: "gpt-4o",
-                            name: "GPT-4o",
+                            modelId: "gpt-5.6-luna",
+                            name: "GPT-5.6 Luna",
                             pricing: {
                                 inputPer1mTokensDisplay: "$2.50",
                                 inputPer1mTokensMicrocents: 2500000,
@@ -47,6 +47,7 @@ describe("AiModelsClient", () => {
                     models: [
                         {
                             capabilities: {
+                                agentText: false,
                                 diarization: true,
                                 multilingual: false,
                                 noiseHandling: true,
@@ -56,9 +57,14 @@ describe("AiModelsClient", () => {
                             deprecation: { replacedBy: "eleven_v4_turbo", retiresOn: "2026-10-13" },
                             description: "High-accuracy speech recognition optimized for telephony",
                             languages: [{ code: "en", name: "English", nativeName: "English" }],
-                            modelId: "nova-2",
+                            modelId: "nova-3-general",
                             name: "Nova 2",
-                            pricing: { ratePerMinuteDisplay: "$0.0077", ratePerMinuteMicrocents: 7700 },
+                            pricing: {
+                                agentTextPerMinuteDisplay: "$0.0007",
+                                agentTextPerMinuteMicrocents: 700,
+                                ratePerMinuteDisplay: "$0.0077",
+                                ratePerMinuteMicrocents: 7700,
+                            },
                         },
                     ],
                     provider: "deepgram",
@@ -86,7 +92,7 @@ describe("AiModelsClient", () => {
                             deprecation: { replacedBy: "eleven_v4_turbo", retiresOn: "2026-10-13" },
                             description: "High-quality multilingual text-to-speech model",
                             languages: [{ code: "en", name: "English", nativeName: "English" }],
-                            modelId: "eleven_multilingual_v2",
+                            modelId: "eleven_v4_turbo",
                             name: "Multilingual v2",
                             pricing: { ratePer1kCharsDisplay: "$0.1000", ratePer1kCharsMicrocents: 100000 },
                         },
@@ -120,7 +126,7 @@ describe("AiModelsClient", () => {
                     previewUrl:
                         "https://storage.googleapis.com/eleven-public-prod/premade/voices/21m00Tcm4TlvDq8ikWAM/preview.mp3",
                     publicOwnerId: "publicOwnerId",
-                    recommendedModelIds: ["eleven_multilingual_v2", "eleven_turbo_v2_5"],
+                    recommendedModelIds: ["eleven_v4_turbo"],
                     voiceId: "21m00Tcm4TlvDq8ikWAM",
                 },
             ],
@@ -211,6 +217,118 @@ describe("AiModelsClient", () => {
 
         await expect(async () => {
             return await client.aiModels.listTtsVoices();
+        }).rejects.toThrow(Talkif.InternalServerError);
+    });
+
+    test("list_default_tts_voices (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            hasMore: true,
+            nextPageToken: "eyJsYXN0X2lkIjoiMjFtMDAifQ",
+            totalCount: 50,
+            voices: [
+                {
+                    category: "premade",
+                    description: "A calm and expressive American female voice",
+                    isLegacy: false,
+                    labels: { key: "value" },
+                    name: "Rachel",
+                    previewUrl:
+                        "https://storage.googleapis.com/eleven-public-prod/premade/voices/21m00Tcm4TlvDq8ikWAM/preview.mp3",
+                    publicOwnerId: "publicOwnerId",
+                    recommendedModelIds: ["eleven_v4_turbo"],
+                    voiceId: "21m00Tcm4TlvDq8ikWAM",
+                },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/models/tts/voices/default")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.aiModels.listDefaultTtsVoices();
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("list_default_tts_voices (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/models/tts/voices/default")
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.aiModels.listDefaultTtsVoices();
+        }).rejects.toThrow(Talkif.UnauthorizedError);
+    });
+
+    test("list_default_tts_voices (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/models/tts/voices/default")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.aiModels.listDefaultTtsVoices();
+        }).rejects.toThrow(Talkif.ForbiddenError);
+    });
+
+    test("list_default_tts_voices (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/models/tts/voices/default")
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.aiModels.listDefaultTtsVoices();
+        }).rejects.toThrow(Talkif.TooManyRequestsError);
+    });
+
+    test("list_default_tts_voices (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/models/tts/voices/default")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.aiModels.listDefaultTtsVoices();
         }).rejects.toThrow(Talkif.InternalServerError);
     });
 });

@@ -4,6 +4,10 @@
  * STT pricing from database
  */
 export interface SttPricing {
+    /** Human-readable agent text add-on (e.g., "$0.0007") */
+    agentTextPerMinuteDisplay?: (string | null) | undefined;
+    /** Per-minute add-on when the flow turns on agent text, in microcents */
+    agentTextPerMinuteMicrocents?: (number | null) | undefined;
     /** Human-readable rate (e.g., "$0.0077") */
     ratePerMinuteDisplay: string;
     /** Rate per minute in microcents */

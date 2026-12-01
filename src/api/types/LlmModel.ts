@@ -13,9 +13,9 @@ export interface LlmModel {
     deprecation?: (Talkif.ModelDeprecation | null) | undefined;
     /** Model description */
     description?: (string | null) | undefined;
-    /** Model identifier (e.g., "gpt-4o", "claude-3-5-sonnet") */
+    /** Model identifier (e.g., "gpt-5.6-luna", "claude-sonnet-5-5") */
     modelId: string;
-    /** Display name (e.g., "GPT-4o", "Claude 3.5 Sonnet") */
+    /** Display name (e.g., "GPT-5.6 Luna", "Claude Sonnet 5.5") */
     name: string;
     pricing?: (Talkif.LlmPricing | null) | undefined;
 }

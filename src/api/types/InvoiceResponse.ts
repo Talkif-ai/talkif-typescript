@@ -24,6 +24,8 @@ export interface InvoiceResponse {
     id: string;
     /** URL to download the invoice PDF */
     invoicePdfUrl?: (string | null) | undefined;
+    /** Invoice number printed on the invoice and its PDF; not set until the invoice is issued */
+    number?: (string | null) | undefined;
     /** When the invoice was paid */
     paidAt?: (string | null) | undefined;
     /** End of the billing period */

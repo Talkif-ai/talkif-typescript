@@ -3,10 +3,19 @@
 /**
  * STT service configuration
  *
- * Supports: deepgram, soniox, elevenlabs, cartesia.
+ * Providers: `deepgram`, `soniox`, `elevenlabs`, `cartesia`, `aws` and `xai`.
+ * `GET /api/v1/models` lists the models each one offers.
  * Use `language` for single-language providers, `languages` for Soniox multi-language.
  */
 export interface SttServiceDefinition {
+    /**
+     * Send the agent's spoken replies to the speech-to-text model, so it
+     * recognizes names and numbers the agent said when the caller repeats
+     * them. Soniox `stt-rt-v6` and later only. Billed as a per-minute add-on
+     * to the STT rate: `pricing.agentTextPerMinuteMicrocents` on the model in
+     * `GET /api/v1/models/stt`. Off when absent.
+     */
+    agentText?: (boolean | null) | undefined;
     /** Keyword boosting terms */
     keywords?: (string[] | null) | undefined;
     /** Display label for UI */

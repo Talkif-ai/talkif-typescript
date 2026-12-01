@@ -325,6 +325,137 @@ await client.billing.getBillingCallCostBreakdown({
 </dl>
 </details>
 
+<details><summary><code>client.billing.<a href="/src/api/resources/billing/client/Client.ts">getBillingCampaignCostBreakdown</a>({ ...params }) -> Talkif.CampaignCostBreakdownResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns the total cost of a campaign's calls with a per-call summary.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.billing.getBillingCampaignCostBreakdown({
+    campaignId: "campaignId"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Talkif.GetBillingCampaignCostBreakdownRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `BillingClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.billing.<a href="/src/api/resources/billing/client/Client.ts">getPhoneCostBreakdown</a>({ ...params }) -> Talkif.PhoneCostBreakdownResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns everything billed for a phone number: the purchase and every
+monthly rental.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.billing.getPhoneCostBreakdown({
+    phoneId: "phoneId"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Talkif.GetPhoneCostBreakdownRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `BillingClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.billing.<a href="/src/api/resources/billing/client/Client.ts">listInvoices</a>({ ...params }) -> Talkif.InvoiceListResponse</code></summary>
 <dl>
 <dd>
@@ -529,7 +660,9 @@ await client.billing.getTransactionHistory();
 <dd>
 
 Public endpoint — no authentication required.
-Returns telephony rates, phone number pricing, and recording storage pricing.
+Returns telephony rates, the platform fee, phone number and recording
+storage pricing, account limits, and monthly plans and the launch offer
+while they are on sale.
 
 LLM/STT/TTS pricing is served by `GET /api/v1/models/*` with richer data
 (capabilities, languages, use-case filtering).
@@ -588,7 +721,7 @@ await client.billing.getPublicPricing();
 <dl>
 <dd>
 
-Returns the account's calls, newest first, with optional filters. Use `status` to narrow to live calls (for example `in_progress`), `flowId` / `campaignId` / `contactId` to scope by resource, and `startDate` / `endDate` for a time window.
+Returns the account's calls, newest first, with optional filters. Use `status` to narrow to live calls (for example `inprogress`), `flowId` / `campaignId` / `contactId` to scope by resource, and `startDate` / `endDate` for a time window.
 </dd>
 </dl>
 </dd>
@@ -657,7 +790,7 @@ SECURITY: Verifies account access, phone ownership, provider ownership, flow own
 
 Returns:
 - 201 Created: Call initiated immediately (capacity available)
-- 202 Accepted: Call queued for later processing (at capacity/rate limited)
+- 202 Accepted: Call queued for later processing (system busy)
 </dd>
 </dl>
 </dd>
@@ -694,6 +827,695 @@ await client.calls.makeCall({
 <dd>
 
 **request:** `Talkif.MakeCallRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CallsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.calls.<a href="/src/api/resources/calls/client/Client.ts">listCallActions</a>({ ...params }) -> Talkif.CallActionListResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+What people still have to do after the account's calls, most important
+first, then newest first. Lists open actions unless `status` says otherwise.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.calls.listCallActions();
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Talkif.ListCallActionsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CallsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.calls.<a href="/src/api/resources/calls/client/Client.ts">updateCallAction</a>({ ...params }) -> Talkif.CallAction</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Marks an action done or dismissed, or reopens it.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.calls.updateCallAction({
+    actionId: "actionId",
+    status: "open"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Talkif.UpdateCallActionRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CallsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.calls.<a href="/src/api/resources/calls/client/Client.ts">listActiveCalls</a>({ ...params }) -> core.Page&lt;Talkif.CallResponse, Talkif.CallListResponse&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns the account's calls that are still live (queued, ringing or in
+progress), newest first.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+const pageableResponse = await client.calls.listActiveCalls();
+for await (const item of pageableResponse) {
+    console.log(item);
+}
+
+// Or you can manually iterate page-by-page
+let page = await client.calls.listActiveCalls();
+while (page.hasNextPage()) {
+    page = page.getNextPage();
+}
+
+// You can also access the underlying response
+const response = page.response;
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Talkif.ListActiveCallsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CallsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.calls.<a href="/src/api/resources/calls/client/Client.ts">listCallHistory</a>({ ...params }) -> core.Page&lt;Talkif.CallResponse, Talkif.CallListResponse&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Same result as `GET /api/v1/calls`: the account's calls, newest first,
+with the same filters. Prefer `GET /api/v1/calls` in new integrations.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+const pageableResponse = await client.calls.listCallHistory();
+for await (const item of pageableResponse) {
+    console.log(item);
+}
+
+// Or you can manually iterate page-by-page
+let page = await client.calls.listCallHistory();
+while (page.hasNextPage()) {
+    page = page.getNextPage();
+}
+
+// You can also access the underlying response
+const response = page.response;
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Talkif.ListCallHistoryRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CallsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.calls.<a href="/src/api/resources/calls/client/Client.ts">createWebrtcCall</a>({ ...params }) -> Talkif.CreateWebRtcCallResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Starts a browser call against the published version of a flow and
+assigns an agent to it. Send the SDP offer next with
+`POST /api/v1/calls/webrtc/{callId}/offer`. To try unpublished changes,
+use `POST /api/v1/calls/webrtc/test`. The call is billed like any other
+call and needs a positive balance.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.calls.createWebrtcCall({
+    flowId: "550e8400-e29b-41d4-a716-446655440000"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Talkif.CreateWebRtcCallRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CallsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.calls.<a href="/src/api/resources/calls/client/Client.ts">getWebrtcIceServers</a>() -> Talkif.IceServersResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns STUN/TURN servers with short-lived credentials issued for this
+request. Fetch them before creating the peer connection and fetch new ones
+for each call; they stop working after `ttl` seconds.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.calls.getWebrtcIceServers();
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**requestOptions:** `CallsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.calls.<a href="/src/api/resources/calls/client/Client.ts">createWebrtcTestCall</a>({ ...params }) -> Talkif.CreateWebRtcCallResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Starts a browser call that runs the flow definition sent in the request
+instead of the published version, so changes can be tried before
+publishing. The definition is validated first. The call is recorded with
+version `draft` and billed like any other call.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.calls.createWebrtcTestCall({
+    definition: {
+        initialNode: "main_agent_1",
+        nodes: {
+            "key": {
+                name: "Appointment Reminder",
+                type: "main_agent"
+            }
+        },
+        services: {}
+    },
+    flowId: "550e8400-e29b-41d4-a716-446655440000"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Talkif.CreateWebRtcTestCallRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CallsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.calls.<a href="/src/api/resources/calls/client/Client.ts">getWebrtcCall</a>({ ...params }) -> Talkif.CallResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns the current state of a browser call.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.calls.getWebrtcCall({
+    callId: "callId"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Talkif.GetWebrtcCallRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CallsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.calls.<a href="/src/api/resources/calls/client/Client.ts">cancelWebrtcCall</a>({ ...params }) -> void</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Gives up a browser call before its SDP offer was sent, for example when
+the caller leaves the call screen. The agent reserved for the call is
+released at once and the call ends as `canceled`; an agent that never
+connected is not billed. A call that already started is hung up, as with
+`POST /api/v1/calls/{callId}/end`. Canceling an ended call does nothing.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.calls.cancelWebrtcCall({
+    callId: "callId"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Talkif.CancelWebrtcCallRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CallsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.calls.<a href="/src/api/resources/calls/client/Client.ts">relayWebrtcOffer</a>({ ...params }) -> Talkif.WebRtcOfferResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Sends the browser's SDP offer to the call's agent and returns the SDP
+answer.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.calls.relayWebrtcOffer({
+    callId: "callId",
+    body: {
+        sdp: "v=0\r\no=- 0 0 IN IP4 127.0.0.1\r\n..."
+    }
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Talkif.RelayWebrtcOfferRequest` 
     
 </dd>
 </dl>
@@ -806,7 +1628,8 @@ Can be used to:
 - Re-analyze calls with updated AI model
 
 Requires the call to be in a terminal state (COMPLETED/FAILED/etc.)
-and have a transcript available.
+and have a transcript available. Refused while the automatic analysis of
+the call is still running (`analysisStatus` on the call details).
 </dd>
 </dl>
 </dd>
@@ -840,6 +1663,147 @@ await client.calls.analyzeCall({
 <dd>
 
 **request:** `Talkif.AnalyzeCallRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CallsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.calls.<a href="/src/api/resources/calls/client/Client.ts">getCallDetailsFull</a>({ ...params }) -> Talkif.CallDetailsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns comprehensive call information including:
+- Basic call data
+- Contact info (name, phone, email, company)
+- Flow info (name, version)
+- Transcript (structured messages with timestamps)
+- AI Analysis (summary, sentiment, intents, topics, action items, outcome)
+- Cost breakdown (LLM, TTS, STT, Telephony with details)
+- Quality metrics (MOS, jitter, latency, packet loss)
+- Timeline events
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.calls.getCallDetailsFull({
+    callId: "callId"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Talkif.GetCallDetailsFullRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CallsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.calls.<a href="/src/api/resources/calls/client/Client.ts">endActiveCall</a>({ ...params }) -> Talkif.CallResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Hangs up a live call immediately. Idempotent: a call that has already
+ended returns its current state without error. The returned status may
+still read as in progress for a moment; the final status follows once
+the carrier confirms the hangup.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.calls.endActiveCall({
+    callId: "callId"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Talkif.EndActiveCallRequest` 
     
 </dd>
 </dl>
@@ -1064,6 +2028,87 @@ await client.calls.getCallTranscript({
 </dl>
 </details>
 
+<details><summary><code>client.calls.<a href="/src/api/resources/calls/client/Client.ts">streamCallEvents</a>() -> void</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Opens a WebSocket that streams live call events for the account. Send a
+standard WebSocket upgrade request (`Connection: Upgrade`,
+`Upgrade: websocket`) with your API key in the `Authorization` header; the
+server answers `101 Switching Protocols`. OpenAPI cannot describe the
+messages exchanged after the upgrade, so they are listed here.
+
+**Client → server** (JSON text frames, `type` field):
+- `{"type":"subscribe","call_id":"<uuid>","replay":true}` follows one call;
+  `replay` first sends the call's earlier events, once per call on a
+  connection (a repeated request subscribes without them). Omit `call_id`
+  to follow every call in the account.
+- `{"type":"unsubscribe","call_id":"<uuid>"}` stops following a call (or the
+  account-wide stream when `call_id` is omitted).
+- `{"type":"ping"}`: the server answers `pong`.
+
+**Server → client**: every frame is an envelope
+`{"v":1,"type":"<event>","call_id":"<uuid>","seq":42,"ts":1767225600000,"data":{...}}`.
+`seq` increases by one per frame on a connection, so a gap means frames were
+dropped. Per-call event types: `status`, `error`, `transcript`, `interim`,
+`tts`, `tts_word`, `speech`, `turn`, `node_transition`, `recording`,
+`voicemail`. Account-wide event types: `call.created`, `call.status`,
+`call.ended`. Under backpressure only `interim`, `tts` and `tts_word` frames
+may be dropped. Events of one call can arrive out of order across types;
+do not rely on cross-type ordering.
+
+The server pings every 25 seconds and closes an idle connection after 5
+minutes without any inbound frame.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.calls.streamCallEvents();
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**requestOptions:** `CallsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## Campaigns
 <details><summary><code>client.campaigns.<a href="/src/api/resources/campaigns/client/Client.ts">listCampaigns</a>({ ...params }) -> core.Page&lt;Talkif.CampaignResponse, Talkif.CampaignListResponse&gt;</code></summary>
 <dl>
@@ -1164,6 +2209,61 @@ await client.campaigns.createCampaign({
     
 </dd>
 </dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CampaignsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.campaigns.<a href="/src/api/resources/campaigns/client/Client.ts">campaignStatusCounts</a>() -> Talkif.CampaignStatusCountsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns how many of the account's campaigns are in each status.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.campaigns.campaignStatusCounts();
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
 
 <dl>
 <dd>
@@ -2362,6 +3462,74 @@ await client.contacts.importContacts({
 </dl>
 </details>
 
+<details><summary><code>client.contacts.<a href="/src/api/resources/contacts/client/Client.ts">previewImport</a>({ ...params }) -> Talkif.ImportResult</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Parses and validates an import exactly like `POST /api/v1/contacts/import`
+and reports what would be created, updated or skipped, without saving
+anything.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.contacts.previewImport({
+    fileContent: "Sm9obiBEb2UsKzE1NTUxMjM0NTY3",
+    format: "vcf"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Talkif.ImportRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ContactsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.contacts.<a href="/src/api/resources/contacts/client/Client.ts">searchByPhone</a>({ ...params }) -> Talkif.ContactSearchResponse</code></summary>
 <dl>
 <dd>
@@ -3176,7 +4344,7 @@ await client.doNotCall.removeDncEntry({
 <dl>
 <dd>
 
-Returns all API error codes and field validation codes with descriptions, HTTP status codes, and categories. Use this to build error reference documentation or implement client-side error handling.
+Returns all API error codes and field validation codes with descriptions, HTTP status codes, and categories. Needs no sign-in.
 </dd>
 </dl>
 </dd>
@@ -3561,7 +4729,7 @@ await client.flowFunctions.deleteFlowFunction({
 <dl>
 <dd>
 
-GET /api/v1/flow-templates
+Returns the ready-made voice agent templates every account can start from, in display order, a page at a time: name, slug, description, category, tags and the flow definition. Needs no sign-in.
 </dd>
 </dl>
 </dd>
@@ -3612,6 +4780,136 @@ await client.flowTemplates.listSystemTemplates();
 </dl>
 </details>
 
+<details><summary><code>client.flowTemplates.<a href="/src/api/resources/flowTemplates/client/Client.ts">listAccountTemplates</a>({ ...params }) -> Talkif.FlowTemplateListResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns the templates saved in this account (system templates are listed
+by `GET /api/v1/flow-templates`).
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.flowTemplates.listAccountTemplates();
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Talkif.ListAccountTemplatesRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `FlowTemplatesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.flowTemplates.<a href="/src/api/resources/flowTemplates/client/Client.ts">deleteAccountTemplate</a>({ ...params }) -> Talkif.TemplateDeletedResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Deletes a template saved in this account. Flows created from it are not
+affected.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.flowTemplates.deleteAccountTemplate({
+    templateId: "templateId"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Talkif.DeleteAccountTemplateRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `FlowTemplatesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.flowTemplates.<a href="/src/api/resources/flowTemplates/client/Client.ts">getFlowTemplate</a>({ ...params }) -> Talkif.FlowTemplate</code></summary>
 <dl>
 <dd>
@@ -3624,10 +4922,7 @@ await client.flowTemplates.listSystemTemplates();
 <dl>
 <dd>
 
-GET /api/v1/flow-templates/:slug
-
-Note: This is a public endpoint that doesn't require auth, but if the user is logged in,
-they can also see their account-specific templates
+Returns one ready-made voice agent template by its slug, with its flow definition. Needs no sign-in.
 </dd>
 </dl>
 </dd>
@@ -3726,6 +5021,73 @@ await client.flowTemplates.instantiateTemplate({
 <dd>
 
 **request:** `Talkif.InstantiateTemplateRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `FlowTemplatesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.flowTemplates.<a href="/src/api/resources/flowTemplates/client/Client.ts">saveFlowAsTemplate</a>({ ...params }) -> Talkif.FlowTemplate</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Saves the flow's current definition as a template private to this account.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.flowTemplates.saveFlowAsTemplate({
+    flowId: "flowId",
+    category: "support",
+    name: "My Custom Support Flow"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Talkif.SaveAsTemplateRequest` 
     
 </dd>
 </dl>
@@ -3860,6 +5222,70 @@ await client.flows.createFlow({
 <dd>
 
 **request:** `Talkif.CreateFlowRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `FlowsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.flows.<a href="/src/api/resources/flows/client/Client.ts">listPublishedFlows</a>({ ...params }) -> Talkif.FlowListResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns only the account's published flows (the ones a phone number or
+call can use), with their connected phone numbers.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.flows.listPublishedFlows();
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Talkif.ListPublishedFlowsRequest` 
     
 </dd>
 </dl>
@@ -4078,6 +5504,72 @@ await client.flows.deleteFlow({
 </dl>
 </details>
 
+<details><summary><code>client.flows.<a href="/src/api/resources/flows/client/Client.ts">duplicateFlow</a>({ ...params }) -> Talkif.FlowDetailResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Creates a copy of the flow as a new draft. The copy has no connected
+phone numbers.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.flows.duplicateFlow({
+    flowId: "flowId"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Talkif.DuplicateFlowRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `FlowsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.flows.<a href="/src/api/resources/flows/client/Client.ts">publishFlow</a>({ ...params }) -> Talkif.PublishFlowResponse</code></summary>
 <dl>
 <dd>
@@ -4190,6 +5682,138 @@ await client.flows.rollbackFlow({
 <dd>
 
 **request:** `Talkif.RollbackFlowRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `FlowsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.flows.<a href="/src/api/resources/flows/client/Client.ts">changeStatus</a>({ ...params }) -> Talkif.FlowDetailResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Moves the flow to another lifecycle status (for example archiving it).
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.flows.changeStatus({
+    flowId: "flowId",
+    status: "DRAFT"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Talkif.ChangeStatusRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `FlowsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.flows.<a href="/src/api/resources/flows/client/Client.ts">updateTags</a>({ ...params }) -> Talkif.FlowDetailResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Replaces the flow's tags with the given list.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.flows.updateTags({
+    flowId: "flowId",
+    tags: ["healthcare", "scheduling"]
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Talkif.UpdateTagsRequest` 
     
 </dd>
 </dl>
@@ -4353,7 +5977,7 @@ await client.flows.getFlowVersion({
 <dl>
 <dd>
 
-GET /api/v1/models
+Returns every text-to-speech, speech-to-text and language model provider with its models and their prices, optionally for one use case. Needs no sign-in.
 </dd>
 </dl>
 </dd>
@@ -4471,8 +6095,7 @@ await client.aiModels.listTtsVoices();
 </dl>
 </details>
 
-## Accounts
-<details><summary><code>client.accounts.<a href="/src/api/resources/accounts/client/Client.ts">getPermissions</a>() -> Talkif.PermissionsResponse</code></summary>
+<details><summary><code>client.aiModels.<a href="/src/api/resources/aiModels/client/Client.ts">listDefaultTtsVoices</a>() -> Talkif.VoicesDto</code></summary>
 <dl>
 <dd>
 
@@ -4484,8 +6107,8 @@ await client.aiModels.listTtsVoices();
 <dl>
 <dd>
 
-Your role in the account and the permissions it grants, for showing or
-hiding actions. The server enforces them regardless.
+Returns up to 100 premade ElevenLabs voices that every account can use
+without adding them first.
 </dd>
 </dl>
 </dd>
@@ -4500,7 +6123,7 @@ hiding actions. The server enforces them regardless.
 <dd>
 
 ```typescript
-await client.accounts.getPermissions();
+await client.aiModels.listDefaultTtsVoices();
 
 ```
 </dd>
@@ -4516,63 +6139,7 @@ await client.accounts.getPermissions();
 <dl>
 <dd>
 
-**requestOptions:** `AccountsClient.RequestOptions` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.accounts.<a href="/src/api/resources/accounts/client/Client.ts">getRoles</a>() -> Talkif.RolesResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Every built-in role with the permissions it grants in the selected
-account, for showing what each role may do.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```typescript
-await client.accounts.getRoles();
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**requestOptions:** `AccountsClient.RequestOptions` 
+**requestOptions:** `AiModelsClient.RequestOptions` 
     
 </dd>
 </dl>
@@ -4629,6 +6196,70 @@ await client.phoneNumbers.listPhoneNumbers();
 <dd>
 
 **request:** `Talkif.ListPhoneNumbersRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `PhoneNumbersClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.phoneNumbers.<a href="/src/api/resources/phoneNumbers/client/Client.ts">getOwnedNumbers</a>({ ...params }) -> Talkif.PhoneNumberListResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns the account's active and pending phone numbers (released numbers
+are excluded), with their connected flows.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.phoneNumbers.getOwnedNumbers();
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Talkif.GetOwnedNumbersRequest` 
     
 </dd>
 </dl>
@@ -4738,23 +6369,9 @@ await client.phoneNumbers.listAvailableNumbers({
 </dl>
 </details>
 
-<details><summary><code>client.phoneNumbers.<a href="/src/api/resources/phoneNumbers/client/Client.ts">listAvailableCountries</a>({ ...params }) -> void</code></summary>
+<details><summary><code>client.phoneNumbers.<a href="/src/api/resources/phoneNumbers/client/Client.ts">listAvailableCountries</a>({ ...params }) -> Talkif.AvailableCountriesResponse</code></summary>
 <dl>
 <dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-GET /api/v1/phone/numbers/twilio/available-countries
-</dd>
-</dl>
-</dd>
-</dl>
 
 #### 🔌 Usage
 
@@ -4806,20 +6423,6 @@ await client.phoneNumbers.listAvailableCountries({
 <details><summary><code>client.phoneNumbers.<a href="/src/api/resources/phoneNumbers/client/Client.ts">getPricing</a>({ ...params }) -> Talkif.PhoneNumberPricing</code></summary>
 <dl>
 <dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-GET /api/v1/phone/numbers/twilio/pricing
-</dd>
-</dl>
-</dd>
-</dl>
 
 #### 🔌 Usage
 
@@ -4880,6 +6483,15 @@ await client.phoneNumbers.getPricing({
 
 <dl>
 <dd>
+
+An account can hold a limited number of rented phone numbers
+(`phone_number_limit_reached`, higher once the account has made a payment)
+and buy only a few per 24 hours (`phone_purchase_rate_limited`). Trial and
+other free credit pays for numbers only after the first payment, except one
+number in a plan's free first month.
+
+Buying needs the account owner signed in to the dashboard: an API key gets
+`api_key_not_allowed`.
 
 POST /api/v1/phone/numbers/twilio/purchase
 </dd>
@@ -5111,6 +6723,75 @@ await client.phoneNumbers.releasePhoneNumber({
 <dd>
 
 **request:** `Talkif.ReleasePhoneNumberRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `PhoneNumbersClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.phoneNumbers.<a href="/src/api/resources/phoneNumbers/client/Client.ts">getPhoneNumberUsage</a>({ ...params }) -> Talkif.PhoneNumberUsage</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns the flow that answers inbound calls to the number, the Meta lead
+form mappings that use it as caller ID, and the unfinished campaigns and
+call schedules that dial from it. `canRelease` is `false` while a Meta lead
+form mapping uses the number: delete those mappings or point them at another
+number before releasing it.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.phoneNumbers.getPhoneNumberUsage({
+    id: "id"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Talkif.GetPhoneNumberUsageRequest` 
     
 </dd>
 </dl>
@@ -5391,7 +7072,7 @@ await client.phoneProviders.getProvider({
 </details>
 
 ## PublicCalls
-<details><summary><code>client.publicCalls.<a href="/src/api/resources/publicCalls/client/Client.ts">createCall</a>() -> Talkif.CreateWebRtcCallResponse</code></summary>
+<details><summary><code>client.publicCalls.<a href="/src/api/resources/publicCalls/client/Client.ts">createCall</a>() -> Talkif.PublicCreateCallResponse</code></summary>
 <dl>
 <dd>
 
@@ -5457,6 +7138,12 @@ await client.publicCalls.createCall();
 
 <dl>
 <dd>
+
+The STUN and TURN servers of the session's call, with credentials valid
+for the call's maximum duration. Every request for the same call returns
+the same servers (with the time they have left); the create-call response
+carries them as well. A request sent while the call is still being created
+waits a few seconds for it. A session without a live call gets `conflict`.
 
 GET /api/v1/public/calls/ice-servers
 </dd>
@@ -5696,7 +7383,7 @@ await client.publicCalls.endCall({
 </dl>
 </details>
 
-<details><summary><code>client.publicCalls.<a href="/src/api/resources/publicCalls/client/Client.ts">relayOffer</a>({ ...params }) -> Talkif.WebRtcOfferResponse</code></summary>
+<details><summary><code>client.publicCalls.<a href="/src/api/resources/publicCalls/client/Client.ts">relayOffer</a>({ ...params }) -> Talkif.PublicOfferResponse</code></summary>
 <dl>
 <dd>
 
@@ -5725,7 +7412,9 @@ POST /api/v1/public/calls/{callId}/offer
 ```typescript
 await client.publicCalls.relayOffer({
     callId: "callId",
-    sdp: "v=0\r\no=- 0 0 IN IP4 127.0.0.1\r\n..."
+    body: {
+        sdp: "v=0\r\no=- 0 0 IN IP4 127.0.0.1\r\n..."
+    }
 });
 
 ```
@@ -5742,7 +7431,7 @@ await client.publicCalls.relayOffer({
 <dl>
 <dd>
 
-**request:** `Talkif.WebRtcOfferRequest` 
+**request:** `Talkif.RelayOfferRequest` 
     
 </dd>
 </dl>
@@ -7103,6 +8792,75 @@ await client.transfers.listMembers();
 
 <dl>
 <dd>
+
+<dl>
+<dd>
+
+**requestOptions:** `TransfersClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.transfers.<a href="/src/api/resources/transfers/client/Client.ts">getTransferMemberStats</a>({ ...params }) -> Talkif.TransferMemberStatsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+How the people of your team handled transferred calls over a period: per
+person and for the team, how many times a transfer rang them, how many
+they answered, declined or missed, the median time to answer, and the
+live calls they listened in on or took over. Every member of your
+organization is listed, also without activity; anyone else rung in this
+account during the period (for example someone who has left) follows,
+without `memberId`. Days are UTC days.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.transfers.getTransferMemberStats();
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Talkif.GetTransferMemberStatsRequest` 
+    
+</dd>
+</dl>
 
 <dl>
 <dd>

@@ -21,6 +21,7 @@ describe("FlowsClient", () => {
                             phoneNumber: "+15551234567",
                         },
                     ],
+                    connectors: { audience: "callers" },
                     createdAt: "2026-01-15T10:30:00Z",
                     description: "Automated appointment reminder calls",
                     id: "550e8400-e29b-41d4-a716-446655440000",
@@ -112,6 +113,7 @@ describe("FlowsClient", () => {
                     phoneNumber: "+15551234567",
                 },
             ],
+            connectors: { audience: "callers" },
             createdAt: "2026-01-15T10:30:00Z",
             definition: {
                 initialNode: "main_agent_1",
@@ -140,21 +142,22 @@ describe("FlowsClient", () => {
                 },
                 services: {
                     llm: {
-                        label: "OpenAI GPT-4",
+                        label: "GPT-5.6 Luna",
                         maxTokens: 150,
-                        model: "gpt-4.1-mini",
+                        model: "gpt-5.6-luna",
                         provider: "openai",
                         reasoningEffort: "medium",
                         temperature: 0.7,
                     },
                     stt: {
+                        agentText: true,
                         language: "en",
                         languages: ["en", "es"],
-                        model: "nova-2-conversationalai",
+                        model: "nova-3-general",
                         provider: "deepgram",
                     },
                     tts: {
-                        model: "eleven_turbo_v2",
+                        model: "eleven_v4_turbo",
                         provider: "elevenlabs",
                         similarity: 0.75,
                         stability: 0.5,
@@ -168,10 +171,12 @@ describe("FlowsClient", () => {
             layout: { key: "value" },
             maxCallDuration: { enabled: true, endMessage: "endMessage", seconds: 600 },
             name: "Appointment Reminder",
+            postCallNotifications: "off",
             publishedAt: "2024-01-15T09:30:00Z",
             recordingOverride: "use_account_default",
             status: "DRAFT",
             tags: ["healthcare", "scheduling"],
+            transcribeAfterTransfer: false,
             updatedAt: "2026-01-20T14:00:00Z",
             userIdle: {
                 enabled: true,
@@ -336,6 +341,129 @@ describe("FlowsClient", () => {
         }).rejects.toThrow(Talkif.InternalServerError);
     });
 
+    test("list_published_flows (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            flows: [
+                {
+                    accountId: "550e8400-e29b-41d4-a716-446655440000",
+                    analysisOverride: "use_account_default",
+                    connectedPhones: [
+                        {
+                            friendlyName: "Main Office Line",
+                            id: "550e8400-e29b-41d4-a716-446655440000",
+                            phoneNumber: "+15551234567",
+                        },
+                    ],
+                    connectors: { audience: "callers" },
+                    createdAt: "2026-01-15T10:30:00Z",
+                    description: "Automated appointment reminder calls",
+                    id: "550e8400-e29b-41d4-a716-446655440000",
+                    name: "Appointment Reminder",
+                    nodeCount: 5,
+                    publishedAt: "2024-01-15T09:30:00Z",
+                    recordingOverride: "use_account_default",
+                    status: "DRAFT",
+                    tags: ["healthcare", "scheduling"],
+                    updatedAt: "2026-01-20T14:00:00Z",
+                    version: "1.2.0",
+                    versions: [{ publishedAt: "2026-01-15T10:30:00Z", version: "1.2.0" }],
+                    voicemailEnabled: true,
+                },
+            ],
+            meta: { limit: 20, offset: 0, total: 142 },
+        };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/flows/published")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.flows.listPublishedFlows();
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("list_published_flows (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/flows/published")
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.flows.listPublishedFlows();
+        }).rejects.toThrow(Talkif.UnauthorizedError);
+    });
+
+    test("list_published_flows (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/flows/published")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.flows.listPublishedFlows();
+        }).rejects.toThrow(Talkif.ForbiddenError);
+    });
+
+    test("list_published_flows (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/flows/published")
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.flows.listPublishedFlows();
+        }).rejects.toThrow(Talkif.TooManyRequestsError);
+    });
+
+    test("list_published_flows (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/flows/published")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.flows.listPublishedFlows();
+        }).rejects.toThrow(Talkif.InternalServerError);
+    });
+
     test("get_flow (1)", async () => {
         const server = mockServerPool.createServer();
         const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
@@ -351,6 +479,7 @@ describe("FlowsClient", () => {
                     phoneNumber: "+15551234567",
                 },
             ],
+            connectors: { audience: "callers" },
             createdAt: "2026-01-15T10:30:00Z",
             definition: {
                 initialNode: "main_agent_1",
@@ -379,21 +508,22 @@ describe("FlowsClient", () => {
                 },
                 services: {
                     llm: {
-                        label: "OpenAI GPT-4",
+                        label: "GPT-5.6 Luna",
                         maxTokens: 150,
-                        model: "gpt-4.1-mini",
+                        model: "gpt-5.6-luna",
                         provider: "openai",
                         reasoningEffort: "medium",
                         temperature: 0.7,
                     },
                     stt: {
+                        agentText: true,
                         language: "en",
                         languages: ["en", "es"],
-                        model: "nova-2-conversationalai",
+                        model: "nova-3-general",
                         provider: "deepgram",
                     },
                     tts: {
-                        model: "eleven_turbo_v2",
+                        model: "eleven_v4_turbo",
                         provider: "elevenlabs",
                         similarity: 0.75,
                         stability: 0.5,
@@ -407,10 +537,12 @@ describe("FlowsClient", () => {
             layout: { key: "value" },
             maxCallDuration: { enabled: true, endMessage: "endMessage", seconds: 600 },
             name: "Appointment Reminder",
+            postCallNotifications: "off",
             publishedAt: "2024-01-15T09:30:00Z",
             recordingOverride: "use_account_default",
             status: "DRAFT",
             tags: ["healthcare", "scheduling"],
+            transcribeAfterTransfer: false,
             updatedAt: "2026-01-20T14:00:00Z",
             userIdle: {
                 enabled: true,
@@ -562,6 +694,7 @@ describe("FlowsClient", () => {
                     phoneNumber: "+15551234567",
                 },
             ],
+            connectors: { audience: "callers" },
             createdAt: "2026-01-15T10:30:00Z",
             definition: {
                 initialNode: "main_agent_1",
@@ -590,21 +723,22 @@ describe("FlowsClient", () => {
                 },
                 services: {
                     llm: {
-                        label: "OpenAI GPT-4",
+                        label: "GPT-5.6 Luna",
                         maxTokens: 150,
-                        model: "gpt-4.1-mini",
+                        model: "gpt-5.6-luna",
                         provider: "openai",
                         reasoningEffort: "medium",
                         temperature: 0.7,
                     },
                     stt: {
+                        agentText: true,
                         language: "en",
                         languages: ["en", "es"],
-                        model: "nova-2-conversationalai",
+                        model: "nova-3-general",
                         provider: "deepgram",
                     },
                     tts: {
-                        model: "eleven_turbo_v2",
+                        model: "eleven_v4_turbo",
                         provider: "elevenlabs",
                         similarity: 0.75,
                         stability: 0.5,
@@ -618,10 +752,12 @@ describe("FlowsClient", () => {
             layout: { key: "value" },
             maxCallDuration: { enabled: true, endMessage: "endMessage", seconds: 600 },
             name: "Appointment Reminder",
+            postCallNotifications: "off",
             publishedAt: "2024-01-15T09:30:00Z",
             recordingOverride: "use_account_default",
             status: "DRAFT",
             tags: ["healthcare", "scheduling"],
+            transcribeAfterTransfer: false,
             updatedAt: "2026-01-20T14:00:00Z",
             userIdle: {
                 enabled: true,
@@ -946,6 +1082,221 @@ describe("FlowsClient", () => {
         }).rejects.toThrow(Talkif.InternalServerError);
     });
 
+    test("duplicate_flow (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            accountId: "550e8400-e29b-41d4-a716-446655440000",
+            analysisInstructions: "analysisInstructions",
+            analysisOverride: "use_account_default",
+            connectedPhones: [
+                {
+                    friendlyName: "Main Office Line",
+                    id: "550e8400-e29b-41d4-a716-446655440000",
+                    phoneNumber: "+15551234567",
+                },
+            ],
+            connectors: { audience: "callers" },
+            createdAt: "2026-01-15T10:30:00Z",
+            definition: {
+                initialNode: "main_agent_1",
+                nodes: {
+                    key: {
+                        agentPrompt: "Remind the customer about their upcoming appointment.",
+                        functions: [
+                            {
+                                description: "End the call when the customer confirms or declines",
+                                name: "end_call",
+                                transitionTo: "good_bye_1753",
+                                type: "builtin",
+                            },
+                        ],
+                        name: "Appointment Reminder",
+                        postActions: [{ type: "tts_say" }],
+                        preActions: [{ type: "tts_say" }],
+                        prompt: {
+                            content: "Hello {{contact.name}}, your appointment is on {{contact.appointmentDate}}.",
+                            templateId: "550e8400-e29b-41d4-a716-446655440000",
+                        },
+                        systemPrompt: "You are a friendly appointment reminder assistant.",
+                        transitions: [{ keywords: "billing, payment, invoice", targetAgentId: "billing_agent" }],
+                        type: "main_agent",
+                    },
+                },
+                services: {
+                    llm: {
+                        label: "GPT-5.6 Luna",
+                        maxTokens: 150,
+                        model: "gpt-5.6-luna",
+                        provider: "openai",
+                        reasoningEffort: "medium",
+                        temperature: 0.7,
+                    },
+                    stt: {
+                        agentText: true,
+                        language: "en",
+                        languages: ["en", "es"],
+                        model: "nova-3-general",
+                        provider: "deepgram",
+                    },
+                    tts: {
+                        model: "eleven_v4_turbo",
+                        provider: "elevenlabs",
+                        similarity: 0.75,
+                        stability: 0.5,
+                        voiceId: "abc123",
+                        voiceName: "Rachel",
+                    },
+                },
+            },
+            description: "Automated appointment reminder calls",
+            id: "550e8400-e29b-41d4-a716-446655440000",
+            layout: { key: "value" },
+            maxCallDuration: { enabled: true, endMessage: "endMessage", seconds: 600 },
+            name: "Appointment Reminder",
+            postCallNotifications: "off",
+            publishedAt: "2024-01-15T09:30:00Z",
+            recordingOverride: "use_account_default",
+            status: "DRAFT",
+            tags: ["healthcare", "scheduling"],
+            transcribeAfterTransfer: false,
+            updatedAt: "2026-01-20T14:00:00Z",
+            userIdle: {
+                enabled: true,
+                endMessage: "endMessage",
+                maxPrompts: 2,
+                prompts: ["prompts"],
+                resetOnUserSpeech: false,
+                timeoutSecs: 10,
+            },
+            version: "1.2.0",
+            versions: [{ notes: "notes", publishedAt: "2026-01-15T10:30:00Z", version: "1.2.0" }],
+            voicemailEnabled: true,
+            voicemailMessage: "voicemailMessage",
+            voicemailMessagePrompt: "voicemailMessagePrompt",
+            voicemailResponseDelaySecs: 2,
+        };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/flows/flowId/duplicate")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.flows.duplicateFlow({
+            flowId: "flowId",
+        });
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("duplicate_flow (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/flows/flowId/duplicate")
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.flows.duplicateFlow({
+                flowId: "flowId",
+            });
+        }).rejects.toThrow(Talkif.UnauthorizedError);
+    });
+
+    test("duplicate_flow (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/flows/flowId/duplicate")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.flows.duplicateFlow({
+                flowId: "flowId",
+            });
+        }).rejects.toThrow(Talkif.ForbiddenError);
+    });
+
+    test("duplicate_flow (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/flows/flowId/duplicate")
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.flows.duplicateFlow({
+                flowId: "flowId",
+            });
+        }).rejects.toThrow(Talkif.NotFoundError);
+    });
+
+    test("duplicate_flow (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/flows/flowId/duplicate")
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.flows.duplicateFlow({
+                flowId: "flowId",
+            });
+        }).rejects.toThrow(Talkif.TooManyRequestsError);
+    });
+
+    test("duplicate_flow (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/flows/flowId/duplicate")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.flows.duplicateFlow({
+                flowId: "flowId",
+            });
+        }).rejects.toThrow(Talkif.InternalServerError);
+    });
+
     test("publish_flow (1)", async () => {
         const server = mockServerPool.createServer();
         const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
@@ -969,6 +1320,7 @@ describe("FlowsClient", () => {
                         phoneNumber: "+15551234567",
                     },
                 ],
+                connectors: { audience: "callers" },
                 createdAt: "2026-01-15T10:30:00Z",
                 definition: {
                     initialNode: "main_agent_1",
@@ -997,21 +1349,22 @@ describe("FlowsClient", () => {
                     },
                     services: {
                         llm: {
-                            label: "OpenAI GPT-4",
+                            label: "GPT-5.6 Luna",
                             maxTokens: 150,
-                            model: "gpt-4.1-mini",
+                            model: "gpt-5.6-luna",
                             provider: "openai",
                             reasoningEffort: "medium",
                             temperature: 0.7,
                         },
                         stt: {
+                            agentText: true,
                             language: "en",
                             languages: ["en", "es"],
-                            model: "nova-2-conversationalai",
+                            model: "nova-3-general",
                             provider: "deepgram",
                         },
                         tts: {
-                            model: "eleven_turbo_v2",
+                            model: "eleven_v4_turbo",
                             provider: "elevenlabs",
                             similarity: 0.75,
                             stability: 0.5,
@@ -1025,10 +1378,12 @@ describe("FlowsClient", () => {
                 layout: { key: "value" },
                 maxCallDuration: { enabled: true, endMessage: "endMessage", seconds: 600 },
                 name: "Appointment Reminder",
+                postCallNotifications: "off",
                 publishedAt: "2024-01-15T09:30:00Z",
                 recordingOverride: "use_account_default",
                 status: "DRAFT",
                 tags: ["healthcare", "scheduling"],
+                transcribeAfterTransfer: false,
                 updatedAt: "2026-01-20T14:00:00Z",
                 userIdle: {
                     enabled: true,
@@ -1240,6 +1595,7 @@ describe("FlowsClient", () => {
                         phoneNumber: "+15551234567",
                     },
                 ],
+                connectors: { audience: "callers" },
                 createdAt: "2026-01-15T10:30:00Z",
                 definition: {
                     initialNode: "main_agent_1",
@@ -1268,21 +1624,22 @@ describe("FlowsClient", () => {
                     },
                     services: {
                         llm: {
-                            label: "OpenAI GPT-4",
+                            label: "GPT-5.6 Luna",
                             maxTokens: 150,
-                            model: "gpt-4.1-mini",
+                            model: "gpt-5.6-luna",
                             provider: "openai",
                             reasoningEffort: "medium",
                             temperature: 0.7,
                         },
                         stt: {
+                            agentText: true,
                             language: "en",
                             languages: ["en", "es"],
-                            model: "nova-2-conversationalai",
+                            model: "nova-3-general",
                             provider: "deepgram",
                         },
                         tts: {
-                            model: "eleven_turbo_v2",
+                            model: "eleven_v4_turbo",
                             provider: "elevenlabs",
                             similarity: 0.75,
                             stability: 0.5,
@@ -1296,10 +1653,12 @@ describe("FlowsClient", () => {
                 layout: { key: "value" },
                 maxCallDuration: { enabled: true, endMessage: "endMessage", seconds: 600 },
                 name: "Appointment Reminder",
+                postCallNotifications: "off",
                 publishedAt: "2024-01-15T09:30:00Z",
                 recordingOverride: "use_account_default",
                 status: "DRAFT",
                 tags: ["healthcare", "scheduling"],
+                transcribeAfterTransfer: false,
                 updatedAt: "2026-01-20T14:00:00Z",
                 userIdle: {
                     enabled: true,
@@ -1485,6 +1844,529 @@ describe("FlowsClient", () => {
             return await client.flows.rollbackFlow({
                 flowId: "flowId",
                 version: "version",
+            });
+        }).rejects.toThrow(Talkif.InternalServerError);
+    });
+
+    test("change_status (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { status: "DRAFT" };
+        const rawResponseBody = {
+            accountId: "550e8400-e29b-41d4-a716-446655440000",
+            analysisInstructions: "analysisInstructions",
+            analysisOverride: "use_account_default",
+            connectedPhones: [
+                {
+                    friendlyName: "Main Office Line",
+                    id: "550e8400-e29b-41d4-a716-446655440000",
+                    phoneNumber: "+15551234567",
+                },
+            ],
+            connectors: { audience: "callers" },
+            createdAt: "2026-01-15T10:30:00Z",
+            definition: {
+                initialNode: "main_agent_1",
+                nodes: {
+                    key: {
+                        agentPrompt: "Remind the customer about their upcoming appointment.",
+                        functions: [
+                            {
+                                description: "End the call when the customer confirms or declines",
+                                name: "end_call",
+                                transitionTo: "good_bye_1753",
+                                type: "builtin",
+                            },
+                        ],
+                        name: "Appointment Reminder",
+                        postActions: [{ type: "tts_say" }],
+                        preActions: [{ type: "tts_say" }],
+                        prompt: {
+                            content: "Hello {{contact.name}}, your appointment is on {{contact.appointmentDate}}.",
+                            templateId: "550e8400-e29b-41d4-a716-446655440000",
+                        },
+                        systemPrompt: "You are a friendly appointment reminder assistant.",
+                        transitions: [{ keywords: "billing, payment, invoice", targetAgentId: "billing_agent" }],
+                        type: "main_agent",
+                    },
+                },
+                services: {
+                    llm: {
+                        label: "GPT-5.6 Luna",
+                        maxTokens: 150,
+                        model: "gpt-5.6-luna",
+                        provider: "openai",
+                        reasoningEffort: "medium",
+                        temperature: 0.7,
+                    },
+                    stt: {
+                        agentText: true,
+                        language: "en",
+                        languages: ["en", "es"],
+                        model: "nova-3-general",
+                        provider: "deepgram",
+                    },
+                    tts: {
+                        model: "eleven_v4_turbo",
+                        provider: "elevenlabs",
+                        similarity: 0.75,
+                        stability: 0.5,
+                        voiceId: "abc123",
+                        voiceName: "Rachel",
+                    },
+                },
+            },
+            description: "Automated appointment reminder calls",
+            id: "550e8400-e29b-41d4-a716-446655440000",
+            layout: { key: "value" },
+            maxCallDuration: { enabled: true, endMessage: "endMessage", seconds: 600 },
+            name: "Appointment Reminder",
+            postCallNotifications: "off",
+            publishedAt: "2024-01-15T09:30:00Z",
+            recordingOverride: "use_account_default",
+            status: "DRAFT",
+            tags: ["healthcare", "scheduling"],
+            transcribeAfterTransfer: false,
+            updatedAt: "2026-01-20T14:00:00Z",
+            userIdle: {
+                enabled: true,
+                endMessage: "endMessage",
+                maxPrompts: 2,
+                prompts: ["prompts"],
+                resetOnUserSpeech: false,
+                timeoutSecs: 10,
+            },
+            version: "1.2.0",
+            versions: [{ notes: "notes", publishedAt: "2026-01-15T10:30:00Z", version: "1.2.0" }],
+            voicemailEnabled: true,
+            voicemailMessage: "voicemailMessage",
+            voicemailMessagePrompt: "voicemailMessagePrompt",
+            voicemailResponseDelaySecs: 2,
+        };
+
+        server
+            .mockEndpoint()
+            .patch("/api/v1/flows/flowId/status")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.flows.changeStatus({
+            flowId: "flowId",
+            status: "DRAFT",
+        });
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("change_status (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { status: "DRAFT" };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .patch("/api/v1/flows/flowId/status")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.flows.changeStatus({
+                flowId: "flowId",
+                status: "DRAFT",
+            });
+        }).rejects.toThrow(Talkif.BadRequestError);
+    });
+
+    test("change_status (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { status: "DRAFT" };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .patch("/api/v1/flows/flowId/status")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.flows.changeStatus({
+                flowId: "flowId",
+                status: "DRAFT",
+            });
+        }).rejects.toThrow(Talkif.UnauthorizedError);
+    });
+
+    test("change_status (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { status: "DRAFT" };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .patch("/api/v1/flows/flowId/status")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.flows.changeStatus({
+                flowId: "flowId",
+                status: "DRAFT",
+            });
+        }).rejects.toThrow(Talkif.ForbiddenError);
+    });
+
+    test("change_status (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { status: "DRAFT" };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .patch("/api/v1/flows/flowId/status")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.flows.changeStatus({
+                flowId: "flowId",
+                status: "DRAFT",
+            });
+        }).rejects.toThrow(Talkif.NotFoundError);
+    });
+
+    test("change_status (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { status: "DRAFT" };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .patch("/api/v1/flows/flowId/status")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(422)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.flows.changeStatus({
+                flowId: "flowId",
+                status: "DRAFT",
+            });
+        }).rejects.toThrow(Talkif.UnprocessableEntityError);
+    });
+
+    test("change_status (7)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { status: "DRAFT" };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .patch("/api/v1/flows/flowId/status")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.flows.changeStatus({
+                flowId: "flowId",
+                status: "DRAFT",
+            });
+        }).rejects.toThrow(Talkif.TooManyRequestsError);
+    });
+
+    test("change_status (8)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { status: "DRAFT" };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .patch("/api/v1/flows/flowId/status")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.flows.changeStatus({
+                flowId: "flowId",
+                status: "DRAFT",
+            });
+        }).rejects.toThrow(Talkif.InternalServerError);
+    });
+
+    test("update_tags (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { tags: ["healthcare", "scheduling"] };
+        const rawResponseBody = {
+            accountId: "550e8400-e29b-41d4-a716-446655440000",
+            analysisInstructions: "analysisInstructions",
+            analysisOverride: "use_account_default",
+            connectedPhones: [
+                {
+                    friendlyName: "Main Office Line",
+                    id: "550e8400-e29b-41d4-a716-446655440000",
+                    phoneNumber: "+15551234567",
+                },
+            ],
+            connectors: { audience: "callers" },
+            createdAt: "2026-01-15T10:30:00Z",
+            definition: {
+                initialNode: "main_agent_1",
+                nodes: {
+                    key: {
+                        agentPrompt: "Remind the customer about their upcoming appointment.",
+                        functions: [
+                            {
+                                description: "End the call when the customer confirms or declines",
+                                name: "end_call",
+                                transitionTo: "good_bye_1753",
+                                type: "builtin",
+                            },
+                        ],
+                        name: "Appointment Reminder",
+                        postActions: [{ type: "tts_say" }],
+                        preActions: [{ type: "tts_say" }],
+                        prompt: {
+                            content: "Hello {{contact.name}}, your appointment is on {{contact.appointmentDate}}.",
+                            templateId: "550e8400-e29b-41d4-a716-446655440000",
+                        },
+                        systemPrompt: "You are a friendly appointment reminder assistant.",
+                        transitions: [{ keywords: "billing, payment, invoice", targetAgentId: "billing_agent" }],
+                        type: "main_agent",
+                    },
+                },
+                services: {
+                    llm: {
+                        label: "GPT-5.6 Luna",
+                        maxTokens: 150,
+                        model: "gpt-5.6-luna",
+                        provider: "openai",
+                        reasoningEffort: "medium",
+                        temperature: 0.7,
+                    },
+                    stt: {
+                        agentText: true,
+                        language: "en",
+                        languages: ["en", "es"],
+                        model: "nova-3-general",
+                        provider: "deepgram",
+                    },
+                    tts: {
+                        model: "eleven_v4_turbo",
+                        provider: "elevenlabs",
+                        similarity: 0.75,
+                        stability: 0.5,
+                        voiceId: "abc123",
+                        voiceName: "Rachel",
+                    },
+                },
+            },
+            description: "Automated appointment reminder calls",
+            id: "550e8400-e29b-41d4-a716-446655440000",
+            layout: { key: "value" },
+            maxCallDuration: { enabled: true, endMessage: "endMessage", seconds: 600 },
+            name: "Appointment Reminder",
+            postCallNotifications: "off",
+            publishedAt: "2024-01-15T09:30:00Z",
+            recordingOverride: "use_account_default",
+            status: "DRAFT",
+            tags: ["healthcare", "scheduling"],
+            transcribeAfterTransfer: false,
+            updatedAt: "2026-01-20T14:00:00Z",
+            userIdle: {
+                enabled: true,
+                endMessage: "endMessage",
+                maxPrompts: 2,
+                prompts: ["prompts"],
+                resetOnUserSpeech: false,
+                timeoutSecs: 10,
+            },
+            version: "1.2.0",
+            versions: [{ notes: "notes", publishedAt: "2026-01-15T10:30:00Z", version: "1.2.0" }],
+            voicemailEnabled: true,
+            voicemailMessage: "voicemailMessage",
+            voicemailMessagePrompt: "voicemailMessagePrompt",
+            voicemailResponseDelaySecs: 2,
+        };
+
+        server
+            .mockEndpoint()
+            .patch("/api/v1/flows/flowId/tags")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.flows.updateTags({
+            flowId: "flowId",
+            tags: ["healthcare", "scheduling"],
+        });
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("update_tags (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { tags: ["tags", "tags"] };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .patch("/api/v1/flows/flowId/tags")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.flows.updateTags({
+                flowId: "flowId",
+                tags: ["tags", "tags"],
+            });
+        }).rejects.toThrow(Talkif.BadRequestError);
+    });
+
+    test("update_tags (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { tags: ["tags", "tags"] };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .patch("/api/v1/flows/flowId/tags")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.flows.updateTags({
+                flowId: "flowId",
+                tags: ["tags", "tags"],
+            });
+        }).rejects.toThrow(Talkif.UnauthorizedError);
+    });
+
+    test("update_tags (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { tags: ["tags", "tags"] };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .patch("/api/v1/flows/flowId/tags")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.flows.updateTags({
+                flowId: "flowId",
+                tags: ["tags", "tags"],
+            });
+        }).rejects.toThrow(Talkif.ForbiddenError);
+    });
+
+    test("update_tags (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { tags: ["tags", "tags"] };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .patch("/api/v1/flows/flowId/tags")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.flows.updateTags({
+                flowId: "flowId",
+                tags: ["tags", "tags"],
+            });
+        }).rejects.toThrow(Talkif.NotFoundError);
+    });
+
+    test("update_tags (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { tags: ["tags", "tags"] };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .patch("/api/v1/flows/flowId/tags")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.flows.updateTags({
+                flowId: "flowId",
+                tags: ["tags", "tags"],
+            });
+        }).rejects.toThrow(Talkif.TooManyRequestsError);
+    });
+
+    test("update_tags (7)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { tags: ["tags", "tags"] };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .patch("/api/v1/flows/flowId/tags")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.flows.updateTags({
+                flowId: "flowId",
+                tags: ["tags", "tags"],
             });
         }).rejects.toThrow(Talkif.InternalServerError);
     });
@@ -1684,21 +2566,22 @@ describe("FlowsClient", () => {
                 },
                 services: {
                     llm: {
-                        label: "OpenAI GPT-4",
+                        label: "GPT-5.6 Luna",
                         maxTokens: 150,
-                        model: "gpt-4.1-mini",
+                        model: "gpt-5.6-luna",
                         provider: "openai",
                         reasoningEffort: "medium",
                         temperature: 0.7,
                     },
                     stt: {
+                        agentText: true,
                         language: "en",
                         languages: ["en", "es"],
-                        model: "nova-2-conversationalai",
+                        model: "nova-3-general",
                         provider: "deepgram",
                     },
                     tts: {
-                        model: "eleven_turbo_v2",
+                        model: "eleven_v4_turbo",
                         provider: "elevenlabs",
                         similarity: 0.75,
                         stability: 0.5,
