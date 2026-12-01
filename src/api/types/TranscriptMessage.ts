@@ -13,9 +13,11 @@ export interface TranscriptMessage {
     /** LLM model used for this message (assistant only) */
     llmModel?: (string | null) | undefined;
     metrics?: (Talkif.TranscriptMessageMetrics | null) | undefined;
+    /** Transcribed from the call recording after the agent left a transferred call, not live */
+    postTransfer?: boolean | undefined;
     /** Who spoke this message */
     speaker: Talkif.TranscriptSpeaker;
-    /** Display name of the speaker */
+    /** Display name of the speaker when known: the contact's name for the caller, the transfer destination or the teammate who took the call for a colleague */
     speakerName?: (string | null) | undefined;
     /** When this message occurred (milliseconds since call start) */
     timestampMs: number;

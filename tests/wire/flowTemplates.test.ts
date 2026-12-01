@@ -47,6 +47,249 @@ describe("FlowTemplatesClient", () => {
         expect(response).toEqual(rawResponseBody);
     });
 
+    test("list_account_templates (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            meta: { limit: 20, offset: 0, total: 142 },
+            templates: [
+                {
+                    accountId: "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+                    category: "appointment",
+                    createdAt: "2026-01-15T10:30:00Z",
+                    createdBy: "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+                    definition: { key: "value" },
+                    description: "Automated appointment confirmation and rescheduling flow",
+                    displayOrder: 1,
+                    edges: { key: "value" },
+                    icon: "calendar",
+                    id: "550e8400-e29b-41d4-a716-446655440000",
+                    initialNode: "main_agent_1",
+                    isActive: true,
+                    name: "Appointment Reminder",
+                    nodes: { key: "value" },
+                    previewImageUrl: "https://cdn.talkif.com/templates/appointment-reminder.png",
+                    slug: "appointment-reminder",
+                    tags: ["healthcare", "scheduling"],
+                    updatedAt: "2026-02-20T14:45:00Z",
+                },
+            ],
+        };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/flow-templates/custom")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.flowTemplates.listAccountTemplates();
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("list_account_templates (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/flow-templates/custom")
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.flowTemplates.listAccountTemplates();
+        }).rejects.toThrow(Talkif.UnauthorizedError);
+    });
+
+    test("list_account_templates (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/flow-templates/custom")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.flowTemplates.listAccountTemplates();
+        }).rejects.toThrow(Talkif.ForbiddenError);
+    });
+
+    test("list_account_templates (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/flow-templates/custom")
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.flowTemplates.listAccountTemplates();
+        }).rejects.toThrow(Talkif.TooManyRequestsError);
+    });
+
+    test("list_account_templates (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/flow-templates/custom")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.flowTemplates.listAccountTemplates();
+        }).rejects.toThrow(Talkif.InternalServerError);
+    });
+
+    test("delete_account_template (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { message: "Template deleted successfully" };
+
+        server
+            .mockEndpoint()
+            .delete("/api/v1/flow-templates/custom/templateId")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.flowTemplates.deleteAccountTemplate({
+            templateId: "templateId",
+        });
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("delete_account_template (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .delete("/api/v1/flow-templates/custom/templateId")
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.flowTemplates.deleteAccountTemplate({
+                templateId: "templateId",
+            });
+        }).rejects.toThrow(Talkif.UnauthorizedError);
+    });
+
+    test("delete_account_template (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .delete("/api/v1/flow-templates/custom/templateId")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.flowTemplates.deleteAccountTemplate({
+                templateId: "templateId",
+            });
+        }).rejects.toThrow(Talkif.ForbiddenError);
+    });
+
+    test("delete_account_template (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .delete("/api/v1/flow-templates/custom/templateId")
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.flowTemplates.deleteAccountTemplate({
+                templateId: "templateId",
+            });
+        }).rejects.toThrow(Talkif.NotFoundError);
+    });
+
+    test("delete_account_template (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .delete("/api/v1/flow-templates/custom/templateId")
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.flowTemplates.deleteAccountTemplate({
+                templateId: "templateId",
+            });
+        }).rejects.toThrow(Talkif.TooManyRequestsError);
+    });
+
+    test("delete_account_template (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .delete("/api/v1/flow-templates/custom/templateId")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.flowTemplates.deleteAccountTemplate({
+                templateId: "templateId",
+            });
+        }).rejects.toThrow(Talkif.InternalServerError);
+    });
+
     test("get_flow_template (1)", async () => {
         const server = mockServerPool.createServer();
         const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
@@ -256,6 +499,192 @@ describe("FlowTemplatesClient", () => {
         await expect(async () => {
             return await client.flowTemplates.instantiateTemplate({
                 templateSlug: "templateSlug",
+            });
+        }).rejects.toThrow(Talkif.InternalServerError);
+    });
+
+    test("save_flow_as_template (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { category: "support", name: "My Custom Support Flow" };
+        const rawResponseBody = {
+            accountId: "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+            category: "appointment",
+            createdAt: "2026-01-15T10:30:00Z",
+            createdBy: "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+            definition: { key: "value" },
+            description: "Automated appointment confirmation and rescheduling flow",
+            displayOrder: 1,
+            edges: { key: "value" },
+            icon: "calendar",
+            id: "550e8400-e29b-41d4-a716-446655440000",
+            initialNode: "main_agent_1",
+            isActive: true,
+            name: "Appointment Reminder",
+            nodes: { key: "value" },
+            previewImageUrl: "https://cdn.talkif.com/templates/appointment-reminder.png",
+            slug: "appointment-reminder",
+            tags: ["healthcare", "scheduling"],
+            updatedAt: "2026-02-20T14:45:00Z",
+        };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/flows/flowId/save-as-template")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.flowTemplates.saveFlowAsTemplate({
+            flowId: "flowId",
+            category: "support",
+            name: "My Custom Support Flow",
+        });
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("save_flow_as_template (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { category: "category", name: "name" };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/flows/flowId/save-as-template")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.flowTemplates.saveFlowAsTemplate({
+                flowId: "flowId",
+                category: "category",
+                name: "name",
+            });
+        }).rejects.toThrow(Talkif.BadRequestError);
+    });
+
+    test("save_flow_as_template (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { category: "category", name: "name" };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/flows/flowId/save-as-template")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.flowTemplates.saveFlowAsTemplate({
+                flowId: "flowId",
+                category: "category",
+                name: "name",
+            });
+        }).rejects.toThrow(Talkif.UnauthorizedError);
+    });
+
+    test("save_flow_as_template (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { category: "category", name: "name" };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/flows/flowId/save-as-template")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.flowTemplates.saveFlowAsTemplate({
+                flowId: "flowId",
+                category: "category",
+                name: "name",
+            });
+        }).rejects.toThrow(Talkif.ForbiddenError);
+    });
+
+    test("save_flow_as_template (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { category: "category", name: "name" };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/flows/flowId/save-as-template")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.flowTemplates.saveFlowAsTemplate({
+                flowId: "flowId",
+                category: "category",
+                name: "name",
+            });
+        }).rejects.toThrow(Talkif.NotFoundError);
+    });
+
+    test("save_flow_as_template (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { category: "category", name: "name" };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/flows/flowId/save-as-template")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.flowTemplates.saveFlowAsTemplate({
+                flowId: "flowId",
+                category: "category",
+                name: "name",
+            });
+        }).rejects.toThrow(Talkif.TooManyRequestsError);
+    });
+
+    test("save_flow_as_template (7)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { category: "category", name: "name" };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/flows/flowId/save-as-template")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.flowTemplates.saveFlowAsTemplate({
+                flowId: "flowId",
+                category: "category",
+                name: "name",
             });
         }).rejects.toThrow(Talkif.InternalServerError);
     });

@@ -115,7 +115,8 @@ describe("BillingClient", () => {
                     chargeTypeDisplay: "Call Usage",
                     contactName: "Jane Smith",
                     createdAt: "2026-01-15T10:30:00Z",
-                    description: "Call to Jane Smith via +15551234567 (Sales Flow)",
+                    description: "Call with Jane Smith via +15551234567 (Sales Flow)",
+                    durationSeconds: 102,
                     failureCode: "failureCode",
                     failureReason: "failureReason",
                     flowName: "Sales Flow",
@@ -233,7 +234,7 @@ describe("BillingClient", () => {
             chargeTypeDisplay: "Call Usage",
             contactName: "Jane Smith",
             createdAt: "2026-01-15T10:30:00Z",
-            description: "Call to Jane Smith via +15551234567",
+            description: "Call with Jane Smith via +15551234567",
             failureCode: "failureCode",
             failureReason: "failureReason",
             flowName: "Sales Flow",
@@ -670,6 +671,277 @@ describe("BillingClient", () => {
         }).rejects.toThrow(Talkif.InternalServerError);
     });
 
+    test("get_billing_campaign_cost_breakdown (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            byCategory: [
+                {
+                    category: "llm_conversation",
+                    categoryDisplay: "LLM Conversation",
+                    percentage: 32.7,
+                    totalMicrocents: 150000000,
+                    totalUsd: 1.1,
+                },
+            ],
+            calls: [{ callId: "550e8400-e29b-41d4-a716-446655440000", totalMicrocents: 5000000, totalUsd: 1.1 }],
+            campaignId: "550e8400-e29b-41d4-a716-446655440000",
+            totalMicrocents: 250000000,
+            totalUsd: 1.1,
+        };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/billing/costs/campaigns/campaignId")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.billing.getBillingCampaignCostBreakdown({
+            campaignId: "campaignId",
+        });
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("get_billing_campaign_cost_breakdown (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/billing/costs/campaigns/campaignId")
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.billing.getBillingCampaignCostBreakdown({
+                campaignId: "campaignId",
+            });
+        }).rejects.toThrow(Talkif.UnauthorizedError);
+    });
+
+    test("get_billing_campaign_cost_breakdown (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/billing/costs/campaigns/campaignId")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.billing.getBillingCampaignCostBreakdown({
+                campaignId: "campaignId",
+            });
+        }).rejects.toThrow(Talkif.ForbiddenError);
+    });
+
+    test("get_billing_campaign_cost_breakdown (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/billing/costs/campaigns/campaignId")
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.billing.getBillingCampaignCostBreakdown({
+                campaignId: "campaignId",
+            });
+        }).rejects.toThrow(Talkif.NotFoundError);
+    });
+
+    test("get_billing_campaign_cost_breakdown (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/billing/costs/campaigns/campaignId")
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.billing.getBillingCampaignCostBreakdown({
+                campaignId: "campaignId",
+            });
+        }).rejects.toThrow(Talkif.TooManyRequestsError);
+    });
+
+    test("get_billing_campaign_cost_breakdown (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/billing/costs/campaigns/campaignId")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.billing.getBillingCampaignCostBreakdown({
+                campaignId: "campaignId",
+            });
+        }).rejects.toThrow(Talkif.InternalServerError);
+    });
+
+    test("get_phone_cost_breakdown (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            phoneId: "550e8400-e29b-41d4-a716-446655440000",
+            phoneNumber: "+15551234567",
+            purchase: { amountMicrocents: 1150000, amountUsd: 1.1, purchasedAt: "2026-01-15T10:30:00Z" },
+            rentals: [{ amountMicrocents: 1000000, amountUsd: 1.1, periodStart: "2026-02-01T00:00:00Z" }],
+            totalMicrocents: 2150000,
+            totalUsd: 1.1,
+        };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/billing/costs/phones/phoneId")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.billing.getPhoneCostBreakdown({
+            phoneId: "phoneId",
+        });
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("get_phone_cost_breakdown (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/billing/costs/phones/phoneId")
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.billing.getPhoneCostBreakdown({
+                phoneId: "phoneId",
+            });
+        }).rejects.toThrow(Talkif.UnauthorizedError);
+    });
+
+    test("get_phone_cost_breakdown (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/billing/costs/phones/phoneId")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.billing.getPhoneCostBreakdown({
+                phoneId: "phoneId",
+            });
+        }).rejects.toThrow(Talkif.ForbiddenError);
+    });
+
+    test("get_phone_cost_breakdown (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/billing/costs/phones/phoneId")
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.billing.getPhoneCostBreakdown({
+                phoneId: "phoneId",
+            });
+        }).rejects.toThrow(Talkif.NotFoundError);
+    });
+
+    test("get_phone_cost_breakdown (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/billing/costs/phones/phoneId")
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.billing.getPhoneCostBreakdown({
+                phoneId: "phoneId",
+            });
+        }).rejects.toThrow(Talkif.TooManyRequestsError);
+    });
+
+    test("get_phone_cost_breakdown (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/billing/costs/phones/phoneId")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.billing.getPhoneCostBreakdown({
+                phoneId: "phoneId",
+            });
+        }).rejects.toThrow(Talkif.InternalServerError);
+    });
+
     test("list_invoices (1)", async () => {
         const server = mockServerPool.createServer();
         const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
@@ -686,6 +958,7 @@ describe("BillingClient", () => {
                     hostedInvoiceUrl: "https://invoice.stripe.com/i/acct_1234/inv_5678",
                     id: "550e8400-e29b-41d4-a716-446655440000",
                     invoicePdfUrl: "https://pay.stripe.com/invoice/acct_1234/inv_5678/pdf",
+                    number: "TALKIF-0001",
                     paidAt: "2026-01-15T10:35:00Z",
                     periodEnd: "2026-02-01T00:00:00Z",
                     periodStart: "2026-01-01T00:00:00Z",
@@ -798,6 +1071,7 @@ describe("BillingClient", () => {
             hostedInvoiceUrl: "https://invoice.stripe.com/i/acct_1234/inv_5678",
             id: "550e8400-e29b-41d4-a716-446655440000",
             invoicePdfUrl: "https://pay.stripe.com/invoice/acct_1234/inv_5678/pdf",
+            number: "TALKIF-0001",
             paidAt: "2026-01-15T10:35:00Z",
             periodEnd: "2026-02-01T00:00:00Z",
             periodStart: "2026-01-01T00:00:00Z",
@@ -1039,10 +1313,39 @@ describe("BillingClient", () => {
         const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
 
         const rawResponseBody = {
+            launchOffer: { days: 90, minutes: 1000 },
+            limitLevels: [
+                {
+                    callsPerDay: 15000,
+                    callsPerMinute: 90,
+                    concurrentCalls: 15,
+                    level: "spend_tier",
+                    minPaid30dCents: 5000,
+                    phoneNumbers: 15,
+                },
+            ],
             phoneNumbers: {
                 note: "Monthly cost varies by country and number type. Price shown is for US local numbers.",
                 startingFrom: { display: "$0.0140", microcents: 14000 },
             },
+            plans: {
+                assistantPercent: 15,
+                catalog: [
+                    {
+                        amountCents: 5000,
+                        includedMinutes: 280,
+                        key: "growth",
+                        platformFeeMicrocents: 48000,
+                        weeklyCreditCents: 1153,
+                        weeklyIncludedMinutes: 64,
+                        yearlyCreditCents: 60000,
+                        yearlyIncludedMinutes: 3360,
+                        yearlyPriceCents: 50000,
+                    },
+                ],
+                freeFirstMonthPlanKey: "starter",
+            },
+            platformFee: { display: "$0.0140", microcents: 14000 },
             recordingStorage: {
                 note: "Billed based on actual storage duration. Minimum 1 day charged.",
                 perGbMonth: { display: "$0.0140", microcents: 14000 },
@@ -1050,6 +1353,7 @@ describe("BillingClient", () => {
             telephony: [
                 { model: "model", provider: "twilio", rates: { key: { display: "$0.0140", microcents: 14000 } } },
             ],
+            topUp: { assistantPercent: 10, maxAmountCents: 1000000, minAmountCents: 1000 },
         };
 
         server.mockEndpoint().get("/api/v1/pricing").respondWith().statusCode(200).jsonBody(rawResponseBody).build();

@@ -1,6 +1,8 @@
 export type { ConnectFlowRequest } from "./ConnectFlowRequest.js";
 export type { DisconnectFlowRequest } from "./DisconnectFlowRequest.js";
+export type { GetOwnedNumbersRequest } from "./GetOwnedNumbersRequest.js";
 export type { GetPhoneNumberRequest } from "./GetPhoneNumberRequest.js";
+export type { GetPhoneNumberUsageRequest } from "./GetPhoneNumberUsageRequest.js";
 export type { GetPricingRequest } from "./GetPricingRequest.js";
 export type { ListAvailableCountriesRequest } from "./ListAvailableCountriesRequest.js";
 export type { ListAvailableNumbersRequest } from "./ListAvailableNumbersRequest.js";

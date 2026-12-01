@@ -3,16 +3,24 @@
 import type * as Talkif from "../index.js";
 
 /**
- * Public pricing response for telephony, phone numbers, and storage
+ * Public pricing response: telephony, the platform fee, phone numbers,
+ * storage, account limits, and monthly plans and offers while on sale
  *
  * LLM/STT/TTS pricing is served by `/api/v1/models/*` with richer data
  * (capabilities, languages, use-case filtering).
  */
 export interface PublicPricingResponse {
+    launchOffer?: (Talkif.PublicLaunchOffer | null) | undefined;
+    /** Account limits by payments in the last 30 days, lowest level first */
+    limitLevels: Talkif.PublicLimitLevel[];
     /** Phone number purchase and rental pricing */
     phoneNumbers: Talkif.PublicPhoneNumberPricing;
+    plans?: (Talkif.PublicPlans | null) | undefined;
+    platformFee?: (Talkif.RateInfo | null) | undefined;
     /** Recording storage pricing */
     recordingStorage: Talkif.RecordingStoragePricing;
     /** Telephony provider rates (per-minute pricing) */
     telephony: Talkif.PricingEntry[];
+    /** Pay-as-you-go top-ups */
+    topUp: Talkif.PublicTopUp;
 }

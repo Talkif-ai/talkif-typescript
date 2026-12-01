@@ -33,6 +33,9 @@ export interface CampaignResponse {
     flowVersion?: (string | null) | undefined;
     /** Caller ID phone number in E.164 format */
     fromPhoneNumber: string;
+    /** When the hold ends (the spend cap resets), only present with `holdReason` */
+    heldUntil?: (string | null) | undefined;
+    holdReason?: (Talkif.CampaignHoldReason | null) | undefined;
     /** Unique identifier for the campaign */
     id: string;
     /** DEPRECATED: Use call_windows instead. Latest call time in HH:MM */

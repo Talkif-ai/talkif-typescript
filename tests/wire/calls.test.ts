@@ -414,6 +414,1770 @@ describe("CallsClient", () => {
         }).rejects.toThrow(Talkif.InternalServerError);
     });
 
+    test("list_call_actions (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            actions: [
+                {
+                    callId: "550e8400-e29b-41d4-a716-446655440000",
+                    closedAt: "2026-01-16T09:00:00Z",
+                    contactId: "550e8400-e29b-41d4-a716-446655440000",
+                    contactName: "Jane Smith",
+                    createdAt: "2026-01-15T10:30:00Z",
+                    description: "Call Jane back about the refund",
+                    flowId: "550e8400-e29b-41d4-a716-446655440000",
+                    flowName: "Front desk",
+                    id: "550e8400-e29b-41d4-a716-446655440000",
+                    importance: "high",
+                    phoneNumber: "+15551234567",
+                    status: "open",
+                },
+            ],
+            meta: { limit: 20, offset: 0, total: 142 },
+        };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/calls/actions")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.calls.listCallActions();
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("list_call_actions (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/calls/actions")
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.listCallActions();
+        }).rejects.toThrow(Talkif.UnauthorizedError);
+    });
+
+    test("list_call_actions (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/calls/actions")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.listCallActions();
+        }).rejects.toThrow(Talkif.ForbiddenError);
+    });
+
+    test("list_call_actions (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/calls/actions")
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.listCallActions();
+        }).rejects.toThrow(Talkif.TooManyRequestsError);
+    });
+
+    test("list_call_actions (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/calls/actions")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.listCallActions();
+        }).rejects.toThrow(Talkif.InternalServerError);
+    });
+
+    test("update_call_action (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { status: "open" };
+        const rawResponseBody = {
+            callId: "550e8400-e29b-41d4-a716-446655440000",
+            closedAt: "2026-01-16T09:00:00Z",
+            contactId: "550e8400-e29b-41d4-a716-446655440000",
+            contactName: "Jane Smith",
+            createdAt: "2026-01-15T10:30:00Z",
+            description: "Call Jane back about the refund",
+            flowId: "550e8400-e29b-41d4-a716-446655440000",
+            flowName: "Front desk",
+            id: "550e8400-e29b-41d4-a716-446655440000",
+            importance: "high",
+            phoneNumber: "+15551234567",
+            status: "open",
+        };
+
+        server
+            .mockEndpoint()
+            .patch("/api/v1/calls/actions/actionId")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.calls.updateCallAction({
+            actionId: "actionId",
+            status: "open",
+        });
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("update_call_action (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { status: "open" };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .patch("/api/v1/calls/actions/actionId")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.updateCallAction({
+                actionId: "actionId",
+                status: "open",
+            });
+        }).rejects.toThrow(Talkif.BadRequestError);
+    });
+
+    test("update_call_action (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { status: "open" };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .patch("/api/v1/calls/actions/actionId")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.updateCallAction({
+                actionId: "actionId",
+                status: "open",
+            });
+        }).rejects.toThrow(Talkif.UnauthorizedError);
+    });
+
+    test("update_call_action (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { status: "open" };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .patch("/api/v1/calls/actions/actionId")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.updateCallAction({
+                actionId: "actionId",
+                status: "open",
+            });
+        }).rejects.toThrow(Talkif.ForbiddenError);
+    });
+
+    test("update_call_action (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { status: "open" };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .patch("/api/v1/calls/actions/actionId")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.updateCallAction({
+                actionId: "actionId",
+                status: "open",
+            });
+        }).rejects.toThrow(Talkif.NotFoundError);
+    });
+
+    test("update_call_action (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { status: "open" };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .patch("/api/v1/calls/actions/actionId")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.updateCallAction({
+                actionId: "actionId",
+                status: "open",
+            });
+        }).rejects.toThrow(Talkif.TooManyRequestsError);
+    });
+
+    test("update_call_action (7)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { status: "open" };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .patch("/api/v1/calls/actions/actionId")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.updateCallAction({
+                actionId: "actionId",
+                status: "open",
+            });
+        }).rejects.toThrow(Talkif.InternalServerError);
+    });
+
+    test("list_active_calls (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            calls: [
+                {
+                    accountId: "550e8400-e29b-41d4-a716-446655440000",
+                    agentConnectedAt: "2024-01-15T09:30:00Z",
+                    agentDisconnectedAt: "2024-01-15T09:30:00Z",
+                    agentStatus: "pending",
+                    botSpeechSecs: 78.2,
+                    callSid: "CA1234567890abcdef1234567890abcdef",
+                    campaignId: "campaignId",
+                    completionTokens: 512,
+                    contact: {
+                        company: "Acme Corp",
+                        id: "550e8400-e29b-41d4-a716-446655440000",
+                        name: "Jane Smith",
+                        tags: ["vip", "priority"],
+                    },
+                    cost: "0.053200",
+                    createdAt: "2026-01-15T10:30:00Z",
+                    dataRetainedAt: "2024-01-15T09:30:00Z",
+                    direction: "inbound",
+                    duration: 125,
+                    endReason: "caller_hangup",
+                    endedAt: "2024-01-15T09:30:00Z",
+                    failureCode: "capacity_limit",
+                    failureReason: "Recipient did not answer",
+                    firstSpeechMs: 1250,
+                    flowId: "flowId",
+                    fromNumber: "+15559876543",
+                    functionCallCount: 3,
+                    functionCallTotalMs: 1730,
+                    id: "550e8400-e29b-41d4-a716-446655440000",
+                    interruptedTurns: 2,
+                    isAnalyzed: true,
+                    isLead: true,
+                    isRecorded: true,
+                    promptTokens: 2048,
+                    providerType: "twilio",
+                    queueInfo: {
+                        attemptCount: 0,
+                        estimatedWaitSeconds: 30,
+                        position: 3,
+                        queueId: "550e8400-e29b-41d4-a716-446655440000",
+                        queuedAt: "2026-01-15T10:30:00Z",
+                        status: "pending",
+                    },
+                    recordingDurationSecs: 120.5,
+                    recordingExpiresAt: "2024-01-15T09:30:00Z",
+                    recordingFileSizeBytes: 1048576,
+                    recordingStatus: "ready",
+                    recordingStorageCost: "0.000150",
+                    scheduleId: "scheduleId",
+                    source: "direct",
+                    startedAt: "2024-01-15T09:30:00Z",
+                    status: "queued",
+                    telephonyStatus: "initiating",
+                    toNumber: "+15551234567",
+                    triggerDetail: "Spring promo form",
+                    ttsCharacters: 3200,
+                    turnCount: 12,
+                    userSpeechSecs: 45.5,
+                    voicemailDetectedAt: "2024-01-15T09:30:00Z",
+                    voicemailStatus: "voicemail_detected",
+                },
+            ],
+            meta: { limit: 20, offset: 0, total: 142 },
+        };
+
+        server
+            .mockEndpoint({ once: false })
+            .get("/api/v1/calls/active")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const expected = rawResponseBody;
+        const page = await client.calls.listActiveCalls();
+
+        expect(expected.calls).toEqual(page.data);
+        expect(page.hasNextPage()).toBe(true);
+        const nextPage = await page.getNextPage();
+        expect(expected.calls).toEqual(nextPage.data);
+    });
+
+    test("list_active_calls (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/calls/active")
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.listActiveCalls();
+        }).rejects.toThrow(Talkif.UnauthorizedError);
+    });
+
+    test("list_active_calls (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/calls/active")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.listActiveCalls();
+        }).rejects.toThrow(Talkif.ForbiddenError);
+    });
+
+    test("list_active_calls (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/calls/active")
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.listActiveCalls();
+        }).rejects.toThrow(Talkif.TooManyRequestsError);
+    });
+
+    test("list_active_calls (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/calls/active")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.listActiveCalls();
+        }).rejects.toThrow(Talkif.InternalServerError);
+    });
+
+    test("list_call_history (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            calls: [
+                {
+                    accountId: "550e8400-e29b-41d4-a716-446655440000",
+                    agentConnectedAt: "2024-01-15T09:30:00Z",
+                    agentDisconnectedAt: "2024-01-15T09:30:00Z",
+                    agentStatus: "pending",
+                    botSpeechSecs: 78.2,
+                    callSid: "CA1234567890abcdef1234567890abcdef",
+                    campaignId: "campaignId",
+                    completionTokens: 512,
+                    contact: {
+                        company: "Acme Corp",
+                        id: "550e8400-e29b-41d4-a716-446655440000",
+                        name: "Jane Smith",
+                        tags: ["vip", "priority"],
+                    },
+                    cost: "0.053200",
+                    createdAt: "2026-01-15T10:30:00Z",
+                    dataRetainedAt: "2024-01-15T09:30:00Z",
+                    direction: "inbound",
+                    duration: 125,
+                    endReason: "caller_hangup",
+                    endedAt: "2024-01-15T09:30:00Z",
+                    failureCode: "capacity_limit",
+                    failureReason: "Recipient did not answer",
+                    firstSpeechMs: 1250,
+                    flowId: "flowId",
+                    fromNumber: "+15559876543",
+                    functionCallCount: 3,
+                    functionCallTotalMs: 1730,
+                    id: "550e8400-e29b-41d4-a716-446655440000",
+                    interruptedTurns: 2,
+                    isAnalyzed: true,
+                    isLead: true,
+                    isRecorded: true,
+                    promptTokens: 2048,
+                    providerType: "twilio",
+                    queueInfo: {
+                        attemptCount: 0,
+                        estimatedWaitSeconds: 30,
+                        position: 3,
+                        queueId: "550e8400-e29b-41d4-a716-446655440000",
+                        queuedAt: "2026-01-15T10:30:00Z",
+                        status: "pending",
+                    },
+                    recordingDurationSecs: 120.5,
+                    recordingExpiresAt: "2024-01-15T09:30:00Z",
+                    recordingFileSizeBytes: 1048576,
+                    recordingStatus: "ready",
+                    recordingStorageCost: "0.000150",
+                    scheduleId: "scheduleId",
+                    source: "direct",
+                    startedAt: "2024-01-15T09:30:00Z",
+                    status: "queued",
+                    telephonyStatus: "initiating",
+                    toNumber: "+15551234567",
+                    triggerDetail: "Spring promo form",
+                    ttsCharacters: 3200,
+                    turnCount: 12,
+                    userSpeechSecs: 45.5,
+                    voicemailDetectedAt: "2024-01-15T09:30:00Z",
+                    voicemailStatus: "voicemail_detected",
+                },
+            ],
+            meta: { limit: 20, offset: 0, total: 142 },
+        };
+
+        server
+            .mockEndpoint({ once: false })
+            .get("/api/v1/calls/history")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const expected = rawResponseBody;
+        const page = await client.calls.listCallHistory();
+
+        expect(expected.calls).toEqual(page.data);
+        expect(page.hasNextPage()).toBe(true);
+        const nextPage = await page.getNextPage();
+        expect(expected.calls).toEqual(nextPage.data);
+    });
+
+    test("list_call_history (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/calls/history")
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.listCallHistory();
+        }).rejects.toThrow(Talkif.UnauthorizedError);
+    });
+
+    test("list_call_history (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/calls/history")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.listCallHistory();
+        }).rejects.toThrow(Talkif.ForbiddenError);
+    });
+
+    test("list_call_history (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/calls/history")
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.listCallHistory();
+        }).rejects.toThrow(Talkif.TooManyRequestsError);
+    });
+
+    test("list_call_history (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/calls/history")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.listCallHistory();
+        }).rejects.toThrow(Talkif.InternalServerError);
+    });
+
+    test("create_webrtc_call (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { flowId: "550e8400-e29b-41d4-a716-446655440000" };
+        const rawResponseBody = {
+            botId: "bot-7f3a9c",
+            callId: "550e8400-e29b-41d4-a716-446655440000",
+            flowId: "550e8400-e29b-41d4-a716-446655440000",
+            iceServers: [
+                { credential: "credential", urls: "stun:stun.cloudflare.com:3478", username: "username" },
+                { credential: "9a8e7d", urls: "turn:turn.cloudflare.com:3478?transport=udp", username: "b3f1c2" },
+            ],
+            offerDeadlineAt: "2026-01-15T10:30:00Z",
+            status: "queued",
+        };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/calls/webrtc")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.calls.createWebrtcCall({
+            flowId: "550e8400-e29b-41d4-a716-446655440000",
+        });
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("create_webrtc_call (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { flowId: "flowId" };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/calls/webrtc")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.createWebrtcCall({
+                flowId: "flowId",
+            });
+        }).rejects.toThrow(Talkif.BadRequestError);
+    });
+
+    test("create_webrtc_call (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { flowId: "flowId" };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/calls/webrtc")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.createWebrtcCall({
+                flowId: "flowId",
+            });
+        }).rejects.toThrow(Talkif.UnauthorizedError);
+    });
+
+    test("create_webrtc_call (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { flowId: "flowId" };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/calls/webrtc")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.createWebrtcCall({
+                flowId: "flowId",
+            });
+        }).rejects.toThrow(Talkif.ForbiddenError);
+    });
+
+    test("create_webrtc_call (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { flowId: "flowId" };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/calls/webrtc")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.createWebrtcCall({
+                flowId: "flowId",
+            });
+        }).rejects.toThrow(Talkif.NotFoundError);
+    });
+
+    test("create_webrtc_call (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { flowId: "flowId" };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/calls/webrtc")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.createWebrtcCall({
+                flowId: "flowId",
+            });
+        }).rejects.toThrow(Talkif.TooManyRequestsError);
+    });
+
+    test("create_webrtc_call (7)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { flowId: "flowId" };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/calls/webrtc")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.createWebrtcCall({
+                flowId: "flowId",
+            });
+        }).rejects.toThrow(Talkif.InternalServerError);
+    });
+
+    test("create_webrtc_call (8)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { flowId: "flowId" };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/calls/webrtc")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(503)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.createWebrtcCall({
+                flowId: "flowId",
+            });
+        }).rejects.toThrow(Talkif.ServiceUnavailableError);
+    });
+
+    test("get_webrtc_ice_servers (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            iceServers: [{ credential: "credential", urls: "stun:global.stun.twilio.com:3478", username: "username" }],
+            ttl: 3600,
+        };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/calls/webrtc/ice-servers")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.calls.getWebrtcIceServers();
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("get_webrtc_ice_servers (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/calls/webrtc/ice-servers")
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.getWebrtcIceServers();
+        }).rejects.toThrow(Talkif.UnauthorizedError);
+    });
+
+    test("get_webrtc_ice_servers (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/calls/webrtc/ice-servers")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.getWebrtcIceServers();
+        }).rejects.toThrow(Talkif.ForbiddenError);
+    });
+
+    test("get_webrtc_ice_servers (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/calls/webrtc/ice-servers")
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.getWebrtcIceServers();
+        }).rejects.toThrow(Talkif.TooManyRequestsError);
+    });
+
+    test("get_webrtc_ice_servers (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/calls/webrtc/ice-servers")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.getWebrtcIceServers();
+        }).rejects.toThrow(Talkif.InternalServerError);
+    });
+
+    test("get_webrtc_ice_servers (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/calls/webrtc/ice-servers")
+            .respondWith()
+            .statusCode(503)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.getWebrtcIceServers();
+        }).rejects.toThrow(Talkif.ServiceUnavailableError);
+    });
+
+    test("create_webrtc_test_call (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = {
+            definition: {
+                initialNode: "main_agent_1",
+                nodes: { key: { name: "Appointment Reminder", type: "main_agent" } },
+                services: {},
+            },
+            flowId: "550e8400-e29b-41d4-a716-446655440000",
+        };
+        const rawResponseBody = {
+            botId: "bot-7f3a9c",
+            callId: "550e8400-e29b-41d4-a716-446655440000",
+            flowId: "550e8400-e29b-41d4-a716-446655440000",
+            iceServers: [
+                { credential: "credential", urls: "stun:stun.cloudflare.com:3478", username: "username" },
+                { credential: "9a8e7d", urls: "turn:turn.cloudflare.com:3478?transport=udp", username: "b3f1c2" },
+            ],
+            offerDeadlineAt: "2026-01-15T10:30:00Z",
+            status: "queued",
+        };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/calls/webrtc/test")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.calls.createWebrtcTestCall({
+            definition: {
+                initialNode: "main_agent_1",
+                nodes: {
+                    key: {
+                        name: "Appointment Reminder",
+                        type: "main_agent",
+                    },
+                },
+                services: {},
+            },
+            flowId: "550e8400-e29b-41d4-a716-446655440000",
+        });
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("create_webrtc_test_call (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = {
+            definition: {
+                initialNode: "initialNode",
+                nodes: { nodes: { name: "name", type: "main_agent" } },
+                services: {},
+            },
+            flowId: "flowId",
+        };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/calls/webrtc/test")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.createWebrtcTestCall({
+                definition: {
+                    initialNode: "initialNode",
+                    nodes: {
+                        nodes: {
+                            name: "name",
+                            type: "main_agent",
+                        },
+                    },
+                    services: {},
+                },
+                flowId: "flowId",
+            });
+        }).rejects.toThrow(Talkif.BadRequestError);
+    });
+
+    test("create_webrtc_test_call (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = {
+            definition: {
+                initialNode: "initialNode",
+                nodes: { nodes: { name: "name", type: "main_agent" } },
+                services: {},
+            },
+            flowId: "flowId",
+        };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/calls/webrtc/test")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.createWebrtcTestCall({
+                definition: {
+                    initialNode: "initialNode",
+                    nodes: {
+                        nodes: {
+                            name: "name",
+                            type: "main_agent",
+                        },
+                    },
+                    services: {},
+                },
+                flowId: "flowId",
+            });
+        }).rejects.toThrow(Talkif.UnauthorizedError);
+    });
+
+    test("create_webrtc_test_call (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = {
+            definition: {
+                initialNode: "initialNode",
+                nodes: { nodes: { name: "name", type: "main_agent" } },
+                services: {},
+            },
+            flowId: "flowId",
+        };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/calls/webrtc/test")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.createWebrtcTestCall({
+                definition: {
+                    initialNode: "initialNode",
+                    nodes: {
+                        nodes: {
+                            name: "name",
+                            type: "main_agent",
+                        },
+                    },
+                    services: {},
+                },
+                flowId: "flowId",
+            });
+        }).rejects.toThrow(Talkif.ForbiddenError);
+    });
+
+    test("create_webrtc_test_call (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = {
+            definition: {
+                initialNode: "initialNode",
+                nodes: { nodes: { name: "name", type: "main_agent" } },
+                services: {},
+            },
+            flowId: "flowId",
+        };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/calls/webrtc/test")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.createWebrtcTestCall({
+                definition: {
+                    initialNode: "initialNode",
+                    nodes: {
+                        nodes: {
+                            name: "name",
+                            type: "main_agent",
+                        },
+                    },
+                    services: {},
+                },
+                flowId: "flowId",
+            });
+        }).rejects.toThrow(Talkif.NotFoundError);
+    });
+
+    test("create_webrtc_test_call (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = {
+            definition: {
+                initialNode: "initialNode",
+                nodes: { nodes: { name: "name", type: "main_agent" } },
+                services: {},
+            },
+            flowId: "flowId",
+        };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/calls/webrtc/test")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.createWebrtcTestCall({
+                definition: {
+                    initialNode: "initialNode",
+                    nodes: {
+                        nodes: {
+                            name: "name",
+                            type: "main_agent",
+                        },
+                    },
+                    services: {},
+                },
+                flowId: "flowId",
+            });
+        }).rejects.toThrow(Talkif.TooManyRequestsError);
+    });
+
+    test("create_webrtc_test_call (7)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = {
+            definition: {
+                initialNode: "initialNode",
+                nodes: { nodes: { name: "name", type: "main_agent" } },
+                services: {},
+            },
+            flowId: "flowId",
+        };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/calls/webrtc/test")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.createWebrtcTestCall({
+                definition: {
+                    initialNode: "initialNode",
+                    nodes: {
+                        nodes: {
+                            name: "name",
+                            type: "main_agent",
+                        },
+                    },
+                    services: {},
+                },
+                flowId: "flowId",
+            });
+        }).rejects.toThrow(Talkif.InternalServerError);
+    });
+
+    test("create_webrtc_test_call (8)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = {
+            definition: {
+                initialNode: "initialNode",
+                nodes: { nodes: { name: "name", type: "main_agent" } },
+                services: {},
+            },
+            flowId: "flowId",
+        };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/calls/webrtc/test")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(503)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.createWebrtcTestCall({
+                definition: {
+                    initialNode: "initialNode",
+                    nodes: {
+                        nodes: {
+                            name: "name",
+                            type: "main_agent",
+                        },
+                    },
+                    services: {},
+                },
+                flowId: "flowId",
+            });
+        }).rejects.toThrow(Talkif.ServiceUnavailableError);
+    });
+
+    test("get_webrtc_call (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            accountId: "550e8400-e29b-41d4-a716-446655440000",
+            agentConnectedAt: "2024-01-15T09:30:00Z",
+            agentDisconnectedAt: "2024-01-15T09:30:00Z",
+            agentStatus: "pending",
+            botSpeechSecs: 78.2,
+            callSid: "CA1234567890abcdef1234567890abcdef",
+            campaignId: "campaignId",
+            completionTokens: 512,
+            contact: {
+                company: "Acme Corp",
+                id: "550e8400-e29b-41d4-a716-446655440000",
+                name: "Jane Smith",
+                tags: ["vip", "priority"],
+            },
+            cost: "0.053200",
+            createdAt: "2026-01-15T10:30:00Z",
+            dataRetainedAt: "2024-01-15T09:30:00Z",
+            direction: "inbound",
+            duration: 125,
+            endReason: "caller_hangup",
+            endedAt: "2024-01-15T09:30:00Z",
+            failureCode: "capacity_limit",
+            failureReason: "Recipient did not answer",
+            firstSpeechMs: 1250,
+            flowId: "flowId",
+            fromNumber: "+15559876543",
+            functionCallCount: 3,
+            functionCallTotalMs: 1730,
+            id: "550e8400-e29b-41d4-a716-446655440000",
+            interruptedTurns: 2,
+            isAnalyzed: true,
+            isLead: true,
+            isRecorded: true,
+            promptTokens: 2048,
+            providerType: "twilio",
+            queueInfo: {
+                attemptCount: 0,
+                estimatedWaitSeconds: 30,
+                position: 3,
+                queueId: "550e8400-e29b-41d4-a716-446655440000",
+                queuedAt: "2026-01-15T10:30:00Z",
+                status: "pending",
+            },
+            recordingDurationSecs: 120.5,
+            recordingExpiresAt: "2024-01-15T09:30:00Z",
+            recordingFileSizeBytes: 1048576,
+            recordingStatus: "ready",
+            recordingStorageCost: "0.000150",
+            scheduleId: "scheduleId",
+            source: "direct",
+            startedAt: "2024-01-15T09:30:00Z",
+            status: "queued",
+            telephonyStatus: "initiating",
+            toNumber: "+15551234567",
+            triggerDetail: "Spring promo form",
+            ttsCharacters: 3200,
+            turnCount: 12,
+            userSpeechSecs: 45.5,
+            voicemailDetectedAt: "2024-01-15T09:30:00Z",
+            voicemailStatus: "voicemail_detected",
+        };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/calls/webrtc/callId")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.calls.getWebrtcCall({
+            callId: "callId",
+        });
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("get_webrtc_call (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/calls/webrtc/callId")
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.getWebrtcCall({
+                callId: "callId",
+            });
+        }).rejects.toThrow(Talkif.UnauthorizedError);
+    });
+
+    test("get_webrtc_call (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/calls/webrtc/callId")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.getWebrtcCall({
+                callId: "callId",
+            });
+        }).rejects.toThrow(Talkif.ForbiddenError);
+    });
+
+    test("get_webrtc_call (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/calls/webrtc/callId")
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.getWebrtcCall({
+                callId: "callId",
+            });
+        }).rejects.toThrow(Talkif.NotFoundError);
+    });
+
+    test("get_webrtc_call (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/calls/webrtc/callId")
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.getWebrtcCall({
+                callId: "callId",
+            });
+        }).rejects.toThrow(Talkif.TooManyRequestsError);
+    });
+
+    test("get_webrtc_call (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/calls/webrtc/callId")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.getWebrtcCall({
+                callId: "callId",
+            });
+        }).rejects.toThrow(Talkif.InternalServerError);
+    });
+
+    test("cancel_webrtc_call (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        server.mockEndpoint().delete("/api/v1/calls/webrtc/callId").respondWith().statusCode(200).build();
+
+        const response = await client.calls.cancelWebrtcCall({
+            callId: "callId",
+        });
+        expect(response).toEqual(undefined);
+    });
+
+    test("cancel_webrtc_call (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .delete("/api/v1/calls/webrtc/callId")
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.cancelWebrtcCall({
+                callId: "callId",
+            });
+        }).rejects.toThrow(Talkif.UnauthorizedError);
+    });
+
+    test("cancel_webrtc_call (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .delete("/api/v1/calls/webrtc/callId")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.cancelWebrtcCall({
+                callId: "callId",
+            });
+        }).rejects.toThrow(Talkif.ForbiddenError);
+    });
+
+    test("cancel_webrtc_call (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .delete("/api/v1/calls/webrtc/callId")
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.cancelWebrtcCall({
+                callId: "callId",
+            });
+        }).rejects.toThrow(Talkif.NotFoundError);
+    });
+
+    test("cancel_webrtc_call (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .delete("/api/v1/calls/webrtc/callId")
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.cancelWebrtcCall({
+                callId: "callId",
+            });
+        }).rejects.toThrow(Talkif.TooManyRequestsError);
+    });
+
+    test("cancel_webrtc_call (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .delete("/api/v1/calls/webrtc/callId")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.cancelWebrtcCall({
+                callId: "callId",
+            });
+        }).rejects.toThrow(Talkif.InternalServerError);
+    });
+
+    test("cancel_webrtc_call (7)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .delete("/api/v1/calls/webrtc/callId")
+            .respondWith()
+            .statusCode(503)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.cancelWebrtcCall({
+                callId: "callId",
+            });
+        }).rejects.toThrow(Talkif.ServiceUnavailableError);
+    });
+
+    test("relay_webrtc_offer (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { sdp: "v=0\r\no=- 0 0 IN IP4 127.0.0.1\r\n..." };
+        const rawResponseBody = {
+            botId: "bot-7f3a9c",
+            sdp: "v=0\r\no=- 0 0 IN IP4 127.0.0.1\r\n...",
+            sdpType: "answer",
+        };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/calls/webrtc/callId/offer")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.calls.relayWebrtcOffer({
+            callId: "callId",
+            body: {
+                sdp: "v=0\r\no=- 0 0 IN IP4 127.0.0.1\r\n...",
+            },
+        });
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("relay_webrtc_offer (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { sdp: "sdp" };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/calls/webrtc/callId/offer")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.relayWebrtcOffer({
+                callId: "callId",
+                body: {
+                    sdp: "sdp",
+                },
+            });
+        }).rejects.toThrow(Talkif.UnauthorizedError);
+    });
+
+    test("relay_webrtc_offer (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { sdp: "sdp" };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/calls/webrtc/callId/offer")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.relayWebrtcOffer({
+                callId: "callId",
+                body: {
+                    sdp: "sdp",
+                },
+            });
+        }).rejects.toThrow(Talkif.ForbiddenError);
+    });
+
+    test("relay_webrtc_offer (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { sdp: "sdp" };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/calls/webrtc/callId/offer")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.relayWebrtcOffer({
+                callId: "callId",
+                body: {
+                    sdp: "sdp",
+                },
+            });
+        }).rejects.toThrow(Talkif.NotFoundError);
+    });
+
+    test("relay_webrtc_offer (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { sdp: "sdp" };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/calls/webrtc/callId/offer")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(409)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.relayWebrtcOffer({
+                callId: "callId",
+                body: {
+                    sdp: "sdp",
+                },
+            });
+        }).rejects.toThrow(Talkif.ConflictError);
+    });
+
+    test("relay_webrtc_offer (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { sdp: "sdp" };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/calls/webrtc/callId/offer")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.relayWebrtcOffer({
+                callId: "callId",
+                body: {
+                    sdp: "sdp",
+                },
+            });
+        }).rejects.toThrow(Talkif.TooManyRequestsError);
+    });
+
+    test("relay_webrtc_offer (7)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { sdp: "sdp" };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/calls/webrtc/callId/offer")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.relayWebrtcOffer({
+                callId: "callId",
+                body: {
+                    sdp: "sdp",
+                },
+            });
+        }).rejects.toThrow(Talkif.InternalServerError);
+    });
+
+    test("relay_webrtc_offer (8)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { sdp: "sdp" };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/calls/webrtc/callId/offer")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(503)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.relayWebrtcOffer({
+                callId: "callId",
+                body: {
+                    sdp: "sdp",
+                },
+            });
+        }).rejects.toThrow(Talkif.ServiceUnavailableError);
+    });
+
     test("get_call_details (1)", async () => {
         const server = mockServerPool.createServer();
         const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
@@ -605,7 +2369,9 @@ describe("CallsClient", () => {
         const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
 
         const rawResponseBody = {
-            actionItems: [{ completed: true, description: "Send follow-up email with pricing information" }],
+            actionItems: [
+                { completed: true, description: "Send follow-up email with pricing information", importance: "high" },
+            ],
             callerInfo: { company: "Acme Corp", email: "john@acme.com", name: "John Smith", role: "VP of Sales" },
             intents: [{ confidence: "high", name: "schedule_appointment" }],
             outcome: {
@@ -747,6 +2513,27 @@ describe("CallsClient", () => {
             .mockEndpoint()
             .post("/api/v1/calls/callId/analyze")
             .respondWith()
+            .statusCode(409)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.analyzeCall({
+                callId: "callId",
+            });
+        }).rejects.toThrow(Talkif.ConflictError);
+    });
+
+    test("analyze_call (8)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/calls/callId/analyze")
+            .respondWith()
             .statusCode(429)
             .jsonBody(rawResponseBody)
             .build();
@@ -758,7 +2545,7 @@ describe("CallsClient", () => {
         }).rejects.toThrow(Talkif.TooManyRequestsError);
     });
 
-    test("analyze_call (8)", async () => {
+    test("analyze_call (9)", async () => {
         const server = mockServerPool.createServer();
         const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
 
@@ -779,7 +2566,7 @@ describe("CallsClient", () => {
         }).rejects.toThrow(Talkif.InternalServerError);
     });
 
-    test("analyze_call (9)", async () => {
+    test("analyze_call (10)", async () => {
         const server = mockServerPool.createServer();
         const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
 
@@ -798,6 +2585,507 @@ describe("CallsClient", () => {
                 callId: "callId",
             });
         }).rejects.toThrow(Talkif.ServiceUnavailableError);
+    });
+
+    test("get_call_details_full (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            accountId: "550e8400-e29b-41d4-a716-446655440000",
+            analysisStatus: "not_analyzed",
+            callSid: "CA1234567890abcdef1234567890abcdef",
+            campaignId: "campaignId",
+            collectedData: { key: { collectedAt: 1.1, nodeId: "nodeId", value: "value", verified: true } },
+            contact: {
+                company: "Acme Corp",
+                email: "jane@example.com",
+                id: "550e8400-e29b-41d4-a716-446655440000",
+                interests: ["healthcare", "scheduling"],
+                name: "Jane Smith",
+                notes: "notes",
+                occupation: "Product Manager",
+                primaryPhone: "+15551234567",
+                tags: ["vip", "priority"],
+            },
+            cost: "0.053200",
+            costBreakdown: {
+                durationSeconds: 125,
+                ratePerMinute: "0.025000",
+                services: [
+                    {
+                        audioRate: 0.006,
+                        audioSeconds: 125,
+                        charRate: 0.03,
+                        characters: 1250,
+                        cost: 0.0125,
+                        durationSeconds: 125,
+                        inputRate: 0.001,
+                        inputTokens: 2048,
+                        model: "claude-haiku-5-5",
+                        outputRate: 0.005,
+                        outputTokens: 512,
+                        percentage: 23.5,
+                        provider: "anthropic",
+                        service: "llm",
+                        telephonyRate: 0.014,
+                    },
+                ],
+                totalCostUsd: "0.053200",
+            },
+            createdAt: "2026-01-15T10:30:00Z",
+            direction: "inbound",
+            duration: 125,
+            endReason: "caller_hangup",
+            endedAt: "2024-01-15T09:30:00Z",
+            failureCode: "capacity_limit",
+            failureReason: "Recipient did not answer",
+            flow: {
+                currentVersion: "1.0.1",
+                description: "description",
+                id: "550e8400-e29b-41d4-a716-446655440000",
+                name: "Appointment Reminder",
+                usedVersion: "1.0.0",
+            },
+            flowId: "flowId",
+            fromNumber: "+15559876543",
+            id: "550e8400-e29b-41d4-a716-446655440000",
+            insights: {
+                actionItems: [{ completed: true, description: "Send follow-up email with pricing information" }],
+                callerInfo: { company: "Acme Corp", email: "john@acme.com", name: "John Smith", role: "VP of Sales" },
+                intents: [{ confidence: "high", name: "schedule_appointment" }],
+                outcome: {
+                    confidence: 0.92,
+                    nextStep: "Send appointment confirmation email",
+                    outcomeType: "appointment_set",
+                },
+                sentiment: { overall: "positive", score: 0.85 },
+                summary: "Customer called to reschedule their dental appointment from Tuesday to Thursday.",
+                topics: ["appointment", "pricing", "availability"],
+            },
+            isAnalyzed: true,
+            isRecorded: true,
+            performance: {
+                conversation: {
+                    botSpeechSecs: 78.2,
+                    interruptedTurns: 2,
+                    interruptionRate: 0.167,
+                    talkRatio: 0.38,
+                    turnCount: 12,
+                    userSpeechSecs: 45.5,
+                },
+                firstSpeechMs: 465,
+                latency: {
+                    llm: { avgMs: 320.5, maxMs: 1200, p50Ms: 280, p95Ms: 650, samples: 12 },
+                    stt: { avgMs: 320.5, maxMs: 1200, p50Ms: 280, p95Ms: 650, samples: 12 },
+                    tts: { avgMs: 320.5, maxMs: 1200, p50Ms: 280, p95Ms: 650, samples: 12 },
+                },
+                usage: { completionTokens: 512, promptTokens: 2048, ttsCharacters: 3200 },
+            },
+            providerType: "twilio",
+            quality: {
+                codec: "opus",
+                fromCarrier: "AT&T",
+                jitter: { rating: "excellent", valueMs: 15 },
+                latency: { rating: "excellent", valueMs: 15 },
+                mosScore: { average: 4.1, max: 4.5, min: 3.2, rating: "excellent" },
+                overallQuality: "excellent",
+                packetLoss: { packetsLost: 12, packetsReceived: 2400, percentage: 0.5, rating: "excellent" },
+                qualityIssues: ["high_jitter", "low_mos"],
+                toCarrier: "Verizon",
+            },
+            recordingDurationSecs: 120.5,
+            recordingExpiresAt: "2024-01-15T09:30:00Z",
+            recordingFileSizeBytes: 1048576,
+            recordingStatus: "ready",
+            recordingStorageCost: "0.000150",
+            scheduleId: "scheduleId",
+            source: "direct",
+            startedAt: "2024-01-15T09:30:00Z",
+            status: "queued",
+            timeline: [{ details: { key: "value" }, eventType: "turn", timestamp: "2026-01-15T10:30:05Z" }],
+            toNumber: "+15551234567",
+            transcript: [
+                {
+                    content: "Hello, how can I help you today?",
+                    durationMs: 2500,
+                    llmModel: "openai/gpt-5.6-luna",
+                    metrics: {
+                        llmCompletionTokens: 128,
+                        llmLatencyMs: 1200,
+                        llmPromptTokens: 512,
+                        llmThinkingMs: 460,
+                        llmTtfatMs: 780,
+                        llmTtfbMs: 320,
+                        sttProcessingMs: 250,
+                        sttTtfbMs: 85,
+                        textAggregationMs: 95,
+                        ttsCharacters: 245,
+                        ttsProcessingMs: 800,
+                        ttsTtfbMs: 150,
+                    },
+                    postTransfer: false,
+                    speaker: "ai",
+                    speakerName: "Jane Smith",
+                    timestampMs: 1500,
+                    ttsModel: "elevenlabs/eleven_v4_turbo",
+                    turnNumber: 1,
+                },
+            ],
+            transferCase: { key: "value" },
+            turns: [
+                {
+                    accountId: "550e8400-e29b-41d4-a716-446655440000",
+                    botSegments: 2,
+                    botSpeechDurationMs: 4200,
+                    callId: "550e8400-e29b-41d4-a716-446655440000",
+                    createdAt: "2026-01-15T10:30:00Z",
+                    estimatedCostMicrocents: 1250,
+                    id: "550e8400-e29b-41d4-a716-446655440000",
+                    idleBeforeTurnMs: 200,
+                    llmCompletionTokens: 128,
+                    llmLatencyMs: 350,
+                    llmPromptTokens: 512,
+                    sttLatencyMs: 120,
+                    ttsCharacters: 245,
+                    ttsLatencyMs: 180,
+                    turnId: 1,
+                    turnStartMs: 1705312200000,
+                    userSegments: 1,
+                    userSpeechDurationMs: 2500,
+                    userTurnMs: 450,
+                    wasInterrupted: true,
+                    functionCalls: [{ durationMs: 230, functionName: "lookup_account", turnId: 2 }],
+                },
+            ],
+            voicemailDetectedAt: "2024-01-15T09:30:00Z",
+            voicemailStatus: "voicemail_detected",
+        };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/calls/callId/details")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.calls.getCallDetailsFull({
+            callId: "callId",
+        });
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("get_call_details_full (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/calls/callId/details")
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.getCallDetailsFull({
+                callId: "callId",
+            });
+        }).rejects.toThrow(Talkif.UnauthorizedError);
+    });
+
+    test("get_call_details_full (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/calls/callId/details")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.getCallDetailsFull({
+                callId: "callId",
+            });
+        }).rejects.toThrow(Talkif.ForbiddenError);
+    });
+
+    test("get_call_details_full (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/calls/callId/details")
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.getCallDetailsFull({
+                callId: "callId",
+            });
+        }).rejects.toThrow(Talkif.NotFoundError);
+    });
+
+    test("get_call_details_full (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/calls/callId/details")
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.getCallDetailsFull({
+                callId: "callId",
+            });
+        }).rejects.toThrow(Talkif.TooManyRequestsError);
+    });
+
+    test("get_call_details_full (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/calls/callId/details")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.getCallDetailsFull({
+                callId: "callId",
+            });
+        }).rejects.toThrow(Talkif.InternalServerError);
+    });
+
+    test("end_active_call (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            accountId: "550e8400-e29b-41d4-a716-446655440000",
+            agentConnectedAt: "2024-01-15T09:30:00Z",
+            agentDisconnectedAt: "2024-01-15T09:30:00Z",
+            agentStatus: "pending",
+            botSpeechSecs: 78.2,
+            callSid: "CA1234567890abcdef1234567890abcdef",
+            campaignId: "campaignId",
+            completionTokens: 512,
+            contact: {
+                company: "Acme Corp",
+                id: "550e8400-e29b-41d4-a716-446655440000",
+                name: "Jane Smith",
+                tags: ["vip", "priority"],
+            },
+            cost: "0.053200",
+            createdAt: "2026-01-15T10:30:00Z",
+            dataRetainedAt: "2024-01-15T09:30:00Z",
+            direction: "inbound",
+            duration: 125,
+            endReason: "caller_hangup",
+            endedAt: "2024-01-15T09:30:00Z",
+            failureCode: "capacity_limit",
+            failureReason: "Recipient did not answer",
+            firstSpeechMs: 1250,
+            flowId: "flowId",
+            fromNumber: "+15559876543",
+            functionCallCount: 3,
+            functionCallTotalMs: 1730,
+            id: "550e8400-e29b-41d4-a716-446655440000",
+            interruptedTurns: 2,
+            isAnalyzed: true,
+            isLead: true,
+            isRecorded: true,
+            promptTokens: 2048,
+            providerType: "twilio",
+            queueInfo: {
+                attemptCount: 0,
+                estimatedWaitSeconds: 30,
+                position: 3,
+                queueId: "550e8400-e29b-41d4-a716-446655440000",
+                queuedAt: "2026-01-15T10:30:00Z",
+                status: "pending",
+            },
+            recordingDurationSecs: 120.5,
+            recordingExpiresAt: "2024-01-15T09:30:00Z",
+            recordingFileSizeBytes: 1048576,
+            recordingStatus: "ready",
+            recordingStorageCost: "0.000150",
+            scheduleId: "scheduleId",
+            source: "direct",
+            startedAt: "2024-01-15T09:30:00Z",
+            status: "queued",
+            telephonyStatus: "initiating",
+            toNumber: "+15551234567",
+            triggerDetail: "Spring promo form",
+            ttsCharacters: 3200,
+            turnCount: 12,
+            userSpeechSecs: 45.5,
+            voicemailDetectedAt: "2024-01-15T09:30:00Z",
+            voicemailStatus: "voicemail_detected",
+        };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/calls/callId/end")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.calls.endActiveCall({
+            callId: "callId",
+        });
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("end_active_call (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/calls/callId/end")
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.endActiveCall({
+                callId: "callId",
+            });
+        }).rejects.toThrow(Talkif.UnauthorizedError);
+    });
+
+    test("end_active_call (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/calls/callId/end")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.endActiveCall({
+                callId: "callId",
+            });
+        }).rejects.toThrow(Talkif.ForbiddenError);
+    });
+
+    test("end_active_call (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/calls/callId/end")
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.endActiveCall({
+                callId: "callId",
+            });
+        }).rejects.toThrow(Talkif.NotFoundError);
+    });
+
+    test("end_active_call (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/calls/callId/end")
+            .respondWith()
+            .statusCode(409)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.endActiveCall({
+                callId: "callId",
+            });
+        }).rejects.toThrow(Talkif.ConflictError);
+    });
+
+    test("end_active_call (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/calls/callId/end")
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.endActiveCall({
+                callId: "callId",
+            });
+        }).rejects.toThrow(Talkif.TooManyRequestsError);
+    });
+
+    test("end_active_call (7)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/calls/callId/end")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.endActiveCall({
+                callId: "callId",
+            });
+        }).rejects.toThrow(Talkif.InternalServerError);
     });
 
     test("get_call_recording (1)", async () => {
@@ -1144,7 +3432,7 @@ describe("CallsClient", () => {
                 {
                     content: "Hello, how can I help you today?",
                     durationMs: 2500,
-                    llmModel: "openai/gpt-4.1",
+                    llmModel: "openai/gpt-5.6-luna",
                     metrics: {
                         llmCompletionTokens: 128,
                         llmLatencyMs: 1200,
@@ -1159,10 +3447,11 @@ describe("CallsClient", () => {
                         ttsProcessingMs: 800,
                         ttsTtfbMs: 150,
                     },
+                    postTransfer: false,
                     speaker: "ai",
-                    speakerName: "Appointment Bot",
+                    speakerName: "Jane Smith",
                     timestampMs: 1500,
-                    ttsModel: "elevenlabs/eleven_turbo_v2_5",
+                    ttsModel: "elevenlabs/eleven_v4_turbo",
                     turnNumber: 1,
                 },
             ],
@@ -1287,5 +3576,80 @@ describe("CallsClient", () => {
                 callId: "callId",
             });
         }).rejects.toThrow(Talkif.InternalServerError);
+    });
+
+    test("stream_call_events (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        server.mockEndpoint().get("/api/v1/ws/events").respondWith().statusCode(200).build();
+
+        const response = await client.calls.streamCallEvents();
+        expect(response).toEqual(undefined);
+    });
+
+    test("stream_call_events (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server.mockEndpoint().get("/api/v1/ws/events").respondWith().statusCode(401).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.calls.streamCallEvents();
+        }).rejects.toThrow(Talkif.UnauthorizedError);
+    });
+
+    test("stream_call_events (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server.mockEndpoint().get("/api/v1/ws/events").respondWith().statusCode(403).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.calls.streamCallEvents();
+        }).rejects.toThrow(Talkif.ForbiddenError);
+    });
+
+    test("stream_call_events (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server.mockEndpoint().get("/api/v1/ws/events").respondWith().statusCode(429).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.calls.streamCallEvents();
+        }).rejects.toThrow(Talkif.TooManyRequestsError);
+    });
+
+    test("stream_call_events (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server.mockEndpoint().get("/api/v1/ws/events").respondWith().statusCode(500).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.calls.streamCallEvents();
+        }).rejects.toThrow(Talkif.InternalServerError);
+    });
+
+    test("stream_call_events (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server.mockEndpoint().get("/api/v1/ws/events").respondWith().statusCode(503).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.calls.streamCallEvents();
+        }).rejects.toThrow(Talkif.ServiceUnavailableError);
     });
 });

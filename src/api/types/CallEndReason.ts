@@ -20,5 +20,8 @@ export const CallEndReason = {
     TelephonyError: "telephony_error",
     BalanceDepleted: "balance_depleted",
     Reconciled: "reconciled",
+    Transferred: "transferred",
+    MediaTimeout: "media_timeout",
+    MaxDuration: "max_duration",
 } as const;
 export type CallEndReason = (typeof CallEndReason)[keyof typeof CallEndReason];

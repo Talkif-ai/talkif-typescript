@@ -9,4 +9,6 @@ export interface ListFlowsRequest {
     limit?: number;
     /** Items to skip (default 0) */
     offset?: number;
+    /** Case-insensitive text matched against the flow's name, description and tags (max 100 characters) */
+    search?: string;
 }

@@ -3,11 +3,15 @@
 /**
  * Hard call-duration cap settings for a flow.
  *
- * Omitting this block leaves the cap OFF. Sending it fully replaces the
+ * Without a cap of its own (block omitted or `enabled: false`), a call
+ * still ends after 60 minutes. Sending the block fully replaces the
  * flow's cap config.
  */
 export interface MaxCallDurationSettings {
-    /** Whether the hard cap is enabled. */
+    /**
+     * Whether the flow sets its own cap. When `false`, calls end after 60
+     * minutes.
+     */
     enabled: boolean;
     /** Spoken message before hanging up at the cap (max 1000 chars). */
     endMessage?: (string | null) | undefined;

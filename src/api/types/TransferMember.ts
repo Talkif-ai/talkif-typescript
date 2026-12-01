@@ -12,6 +12,12 @@ export interface TransferMember {
      * an away/offline whose end time passed reads as `available`)
      */
     availability: Talkif.MemberAvailabilityStatus;
+    availabilitySource?: (Talkif.MemberAvailabilitySource | null) | undefined;
+    /**
+     * When `away`/`offline` ends by itself; absent = until changed (or
+     * available)
+     */
+    availabilityUntil?: (string | null) | undefined;
     /** On a transferred call right now; not offered another one */
     busy: boolean;
     hours?: (Talkif.MemberHours | null) | undefined;

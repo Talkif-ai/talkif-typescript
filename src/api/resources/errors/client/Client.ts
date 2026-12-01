@@ -26,7 +26,7 @@ export class ErrorsClient {
     }
 
     /**
-     * Returns all API error codes and field validation codes with descriptions, HTTP status codes, and categories. Use this to build error reference documentation or implement client-side error handling.
+     * Returns all API error codes and field validation codes with descriptions, HTTP status codes, and categories. Needs no sign-in.
      *
      * @param {ErrorsClient.RequestOptions} requestOptions - Request-specific configuration.
      *

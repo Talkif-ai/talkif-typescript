@@ -1,4 +1,3 @@
-export * as accounts from "./accounts/index.js";
 export * from "./aiModels/client/requests/index.js";
 export * as aiModels from "./aiModels/index.js";
 export * from "./analytics/client/requests/index.js";

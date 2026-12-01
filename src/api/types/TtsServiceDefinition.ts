@@ -3,7 +3,8 @@
 /**
  * TTS service configuration
  *
- * Supports: elevenlabs, cartesia.
+ * Providers: `elevenlabs`, `cartesia` and `xai`. `GET /api/v1/models` lists
+ * the models each one offers.
  * Provider-specific fields are flattened — only relevant fields are set per provider.
  */
 export interface TtsServiceDefinition {

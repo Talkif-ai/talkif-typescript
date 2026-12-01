@@ -3,10 +3,14 @@
 /**
  * LLM service configuration
  *
- * Supports: openai, anthropic, google, grok
+ * Providers: `openai`, `anthropic` and `grok`. `GET /api/v1/models` lists
+ * the models each one offers.
  */
 export interface LlmServiceDefinition {
-    /** Azure OpenAI deployment endpoint (required for Azure, omit for standard OpenAI) */
+    /**
+     * Not supported: models run on Talkif's own provider accounts. A flow
+     * that sets it is refused (`unsupported`).
+     */
     endpoint?: (string | null) | undefined;
     /** Display label for UI */
     label?: (string | null) | undefined;

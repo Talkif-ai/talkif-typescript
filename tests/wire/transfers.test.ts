@@ -2170,6 +2170,8 @@ describe("TransfersClient", () => {
             members: [
                 {
                     availability: "available",
+                    availabilitySource: "member",
+                    availabilityUntil: "2024-01-15T09:30:00Z",
                     busy: true,
                     hours: {
                         timezone: "Europe/Istanbul",
@@ -2278,6 +2280,148 @@ describe("TransfersClient", () => {
 
         await expect(async () => {
             return await client.transfers.listMembers();
+        }).rejects.toThrow(Talkif.InternalServerError);
+    });
+
+    test("get_transfer_member_stats (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = {
+            from: "2026-01-15T00:00:00Z",
+            members: [
+                {
+                    answered: 9,
+                    declined: 1,
+                    listens: 5,
+                    medianAnswerMs: 4200,
+                    missed: 1,
+                    offered: 12,
+                    takeovers: 2,
+                    withdrawn: 1,
+                    memberId: "550e8400-e29b-41d4-a716-446655440000",
+                    name: "Ayşe Yılmaz",
+                    userId: "550e8400-e29b-41d4-a716-446655440000",
+                },
+            ],
+            period: "today",
+            team: {
+                answered: 9,
+                declined: 1,
+                listens: 5,
+                medianAnswerMs: 4200,
+                missed: 1,
+                offered: 12,
+                takeovers: 2,
+                withdrawn: 1,
+            },
+            to: "2026-01-15T10:30:00Z",
+        };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/transfers/members/stats")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.transfers.getTransferMemberStats();
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("get_transfer_member_stats (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/transfers/members/stats")
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.transfers.getTransferMemberStats();
+        }).rejects.toThrow(Talkif.BadRequestError);
+    });
+
+    test("get_transfer_member_stats (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/transfers/members/stats")
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.transfers.getTransferMemberStats();
+        }).rejects.toThrow(Talkif.UnauthorizedError);
+    });
+
+    test("get_transfer_member_stats (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/transfers/members/stats")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.transfers.getTransferMemberStats();
+        }).rejects.toThrow(Talkif.ForbiddenError);
+    });
+
+    test("get_transfer_member_stats (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/transfers/members/stats")
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.transfers.getTransferMemberStats();
+        }).rejects.toThrow(Talkif.TooManyRequestsError);
+    });
+
+    test("get_transfer_member_stats (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/transfers/members/stats")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.transfers.getTransferMemberStats();
         }).rejects.toThrow(Talkif.InternalServerError);
     });
 

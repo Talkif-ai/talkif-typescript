@@ -6,10 +6,13 @@
 export interface CallWindowResponse {
     /** Day of week constraint, null means all days (1=Monday through 7=Sunday) */
     dayOfWeek?: (number | null) | undefined;
-    /** End time in HH:MM format (UTC) */
+    /** End time in HH:MM format, same time zone as `startTime` */
     endTime: string;
     /** Unique identifier for this call window */
     id: string;
-    /** Start time in HH:MM format (UTC) */
+    /**
+     * Start time in HH:MM format, wall-clock time in each contact's local time
+     * zone when `respectContactTimezone` is on (the default)
+     */
     startTime: string;
 }

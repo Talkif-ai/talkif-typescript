@@ -6,12 +6,24 @@ import type * as Talkif from "../index.js";
  * Response after creating a WebRTC call record (includes bot assignment)
  */
 export interface CreateWebRtcCallResponse {
-    /** Assigned bot ID (null if bot assignment failed non-fatally) */
+    /** Identifier of the agent instance serving the call, if one is assigned yet */
     botId?: (string | null) | undefined;
     /** Unique call identifier */
     callId: string;
     /** Flow ID used for the AI conversation */
     flowId: string;
+    /**
+     * Not set on this endpoint: fetch the call's ICE servers from the ICE
+     * servers endpoint.
+     */
+    iceServers?: (Talkif.IceServerEntry[] | null) | undefined;
+    /**
+     * The agent waits for your SDP offer until this time (RFC 3339), then
+     * releases itself and the call can no longer start. Send the offer well
+     * before it: connecting still takes a few seconds after the offer.
+     * Absent when no agent is assigned or the agent did not report its window.
+     */
+    offerDeadlineAt?: (string | null) | undefined;
     /** Current call status */
     status: Talkif.CallStatus;
 }

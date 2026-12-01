@@ -16,6 +16,7 @@ export interface FlowDetailResponse {
     analysisOverride: string;
     /** Phone numbers currently connected to this flow */
     connectedPhones: Talkif.ConnectedPhoneSummary[];
+    connectors?: (Talkif.FlowConnectors | null) | undefined;
     /** Timestamp when the flow was created */
     createdAt: string;
     definition?: (Talkif.FlowDefinition | null) | undefined;
@@ -31,6 +32,8 @@ export interface FlowDetailResponse {
     maxCallDuration?: (Talkif.MaxCallDurationSettings | null) | undefined;
     /** Display name of the flow */
     name: string;
+    /** What this flow's owners hear after a call */
+    postCallNotifications: Talkif.PostCallNotifications;
     /** Timestamp when the flow was last published */
     publishedAt?: (string | null) | undefined;
     /** Recording behavior override: "use_account_default", "enabled", or "disabled" */
@@ -39,6 +42,8 @@ export interface FlowDetailResponse {
     status: Talkif.FlowStatus;
     /** User-defined tags for filtering and organization */
     tags: string[];
+    /** Whether the rest of a transferred call is transcribed from the call recording after the agent leaves */
+    transcribeAfterTransfer: boolean;
     /** Timestamp when the flow was last updated */
     updatedAt: string;
     userIdle?: (Talkif.UserIdleSettings | null) | undefined;

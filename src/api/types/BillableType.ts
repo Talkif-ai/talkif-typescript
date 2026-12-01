@@ -6,5 +6,6 @@ export const BillableType = {
     PhonePurchase: "phone_purchase",
     PhoneMonthly: "phone_monthly",
     RecordingStorage: "recording_storage",
+    TextConversation: "text_conversation",
 } as const;
 export type BillableType = (typeof BillableType)[keyof typeof BillableType];

@@ -21,9 +21,12 @@ export interface AgentDefinition {
      * resolved at call time, plain text passes through. There is no prompt
      * node, no edge, and no template indirection.
      *
-     * `taskMessage` is accepted as a deprecated alias.
+     * `taskMessage` is accepted as a deprecated alias on input and stored as
+     * `agentPrompt`.
      */
     agentPrompt?: (string | null) | undefined;
+    /** Structured data fields to fill in (max 20). */
+    collect?: Talkif.CollectField[] | undefined;
     /** Tool functions available to this agent (includes end_call, webhooks, etc.) */
     functions?: Talkif.FunctionDefinition[] | undefined;
     /** Display name */
@@ -40,7 +43,8 @@ export interface AgentDefinition {
      * non-entry agents leave this `None` and inherit it. Validation rejects
      * a `systemPrompt` on a non-entry agent.
      *
-     * `roleMessage` is accepted as a deprecated alias.
+     * `roleMessage` is accepted as a deprecated alias on input and stored as
+     * `systemPrompt`.
      */
     systemPrompt?: (string | null) | undefined;
     /** Transitions to other agents (keywords trigger agent handoff) */
