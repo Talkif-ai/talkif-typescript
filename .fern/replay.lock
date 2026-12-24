@@ -36,14 +36,20 @@ generations:
     cli_version: unknown
     generator_versions:
       fernapi/fern-typescript-sdk: 3.92.0
-current_generation: c82cca6cfa18718a2deb293db9eb847b616f0dcb
+  - commit_sha: 69865b12d5f289f0601f7b50db977c6792e5b44a
+    tree_hash: af19af4abfa7e7674f68649cfde0f976a7e7f17e
+    timestamp: 2026-12-24T04:54:12.817Z
+    cli_version: unknown
+    generator_versions:
+      fernapi/fern-typescript-sdk: 3.92.0
+current_generation: 69865b12d5f289f0601f7b50db977c6792e5b44a
 patches:
   - id: patch-08317ffa
     content_hash: sha256:98f6663451d6db1014158f1bee13c9d41569dda6cd0ea031528409b3023316c2
     original_commit: 08317ffa4162b07df9487db1795cd10b7f8e16e7
     original_message: "ci: make release idempotent — skip publish when the version already exists on npm"
     original_author: bekirisgor <bekir@talkif.ai>
-    base_generation: c82cca6cfa18718a2deb293db9eb847b616f0dcb
+    base_generation: 69865b12d5f289f0601f7b50db977c6792e5b44a
     files:
       - CLAUDE.md
     patch_content: |
