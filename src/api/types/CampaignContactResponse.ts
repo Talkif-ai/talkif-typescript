@@ -22,12 +22,21 @@ export interface CampaignContactResponse {
     failureReason?: (string | null) | undefined;
     /** Unique identifier for this campaign contact entry */
     id: string;
+    /** When the latest call to this contact was created */
+    lastAttemptAt?: (string | null) | undefined;
     /** Maximum allowed call attempts */
     maxAttempts: number;
     /** Contact's phone number in E.164 format */
     phoneNumber: string;
     /** Queue priority (lower value = higher priority) */
     priority: number;
+    /**
+     * Why the contact was skipped (if status is `skipped`): `dnc_list`,
+     * `daily_number_limit`, `premium_destination`, `first_payment_required`,
+     * `destination_country_not_allowed`, `costly_destination`,
+     * `destination_rate_unknown`, or the reason sent with the skip request
+     */
+    skipReason?: (string | null) | undefined;
     /** When the contact was skipped (if status is `skipped`) */
     skippedAt?: (string | null) | undefined;
     /** Derived status based on the latest call record */

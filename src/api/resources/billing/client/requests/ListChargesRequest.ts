@@ -4,19 +4,22 @@ import type * as Talkif from "../../../../index.js";
 
 /**
  * @example
- *     {}
+ *     {
+ *         startDate: "2026-01-01T00:00:00Z",
+ *         endDate: "2026-01-31T23:59:59Z"
+ *     }
  */
 export interface ListChargesRequest {
-    /** Page size (max 100) */
+    /** Maximum number of items to return (default: 20, max: 100) */
     limit?: number;
-    /** Page offset */
+    /** Number of items to skip (default: 0) */
     offset?: number;
-    /** Filter by charge type */
-    charge_type?: Talkif.ChargeTypeDb;
-    /** Filter by status */
+    /** Only charges of this type */
+    chargeType?: Talkif.ChargeTypeDb;
+    /** Only charges with this status */
     status?: Talkif.ChargeStatus;
-    /** Filter from date (inclusive) */
-    start_date?: string;
-    /** Filter to date (inclusive) */
-    end_date?: string;
+    /** Only charges created at or after this timestamp */
+    startDate?: string;
+    /** Only charges created at or before this timestamp */
+    endDate?: string;
 }

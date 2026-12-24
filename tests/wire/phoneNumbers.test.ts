@@ -19,7 +19,11 @@ describe("PhoneNumbersClient", () => {
                     capabilities: ["SMS"],
                     channelType: "pstn",
                     connectedAt: "2024-01-15T09:30:00Z",
-                    connectedFlow: { id: "550e8400-e29b-41d4-a716-446655440000", name: "Appointment Reminder" },
+                    connectedFlow: {
+                        flowVersion: "1.0.1",
+                        id: "550e8400-e29b-41d4-a716-446655440000",
+                        name: "Appointment Reminder",
+                    },
                     createdAt: "2026-01-15T10:30:00Z",
                     friendlyName: "friendlyName",
                     id: "550e8400-e29b-41d4-a716-446655440000",
@@ -143,7 +147,11 @@ describe("PhoneNumbersClient", () => {
                     capabilities: ["SMS"],
                     channelType: "pstn",
                     connectedAt: "2024-01-15T09:30:00Z",
-                    connectedFlow: { id: "550e8400-e29b-41d4-a716-446655440000", name: "Appointment Reminder" },
+                    connectedFlow: {
+                        flowVersion: "1.0.1",
+                        id: "550e8400-e29b-41d4-a716-446655440000",
+                        name: "Appointment Reminder",
+                    },
                     createdAt: "2026-01-15T10:30:00Z",
                     friendlyName: "friendlyName",
                     id: "550e8400-e29b-41d4-a716-446655440000",
@@ -636,6 +644,7 @@ describe("PhoneNumbersClient", () => {
             connectedAt: "2024-01-15T09:30:00Z",
             connectedFlow: {
                 description: "description",
+                flowVersion: "1.0.1",
                 id: "550e8400-e29b-41d4-a716-446655440000",
                 name: "Appointment Reminder",
                 publishedAt: "2024-01-15T09:30:00Z",
@@ -872,6 +881,7 @@ describe("PhoneNumbersClient", () => {
             connectedAt: "2024-01-15T09:30:00Z",
             connectedFlow: {
                 description: "description",
+                flowVersion: "1.0.1",
                 id: "550e8400-e29b-41d4-a716-446655440000",
                 name: "Appointment Reminder",
                 publishedAt: "2024-01-15T09:30:00Z",
@@ -1027,6 +1037,7 @@ describe("PhoneNumbersClient", () => {
             connectedAt: "2024-01-15T09:30:00Z",
             connectedFlow: {
                 description: "description",
+                flowVersion: "1.0.1",
                 id: "550e8400-e29b-41d4-a716-446655440000",
                 name: "Appointment Reminder",
                 publishedAt: "2024-01-15T09:30:00Z",
@@ -1468,6 +1479,7 @@ describe("PhoneNumbersClient", () => {
             connectedAt: "2024-01-15T09:30:00Z",
             connectedFlow: {
                 description: "description",
+                flowVersion: "1.0.1",
                 id: "550e8400-e29b-41d4-a716-446655440000",
                 name: "Appointment Reminder",
                 publishedAt: "2024-01-15T09:30:00Z",
@@ -1635,6 +1647,7 @@ describe("PhoneNumbersClient", () => {
             connectedAt: "2024-01-15T09:30:00Z",
             connectedFlow: {
                 description: "description",
+                flowVersion: "1.0.1",
                 id: "550e8400-e29b-41d4-a716-446655440000",
                 name: "Appointment Reminder",
                 publishedAt: "2024-01-15T09:30:00Z",

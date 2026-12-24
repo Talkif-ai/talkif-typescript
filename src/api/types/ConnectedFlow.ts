@@ -6,6 +6,8 @@
 export interface ConnectedFlow {
     /** Optional description of the flow */
     description?: (string | null) | undefined;
+    /** Version the number is pinned to; absent when it follows the latest one */
+    flowVersion?: (string | null) | undefined;
     /** Unique identifier of the connected flow */
     id: string;
     /** Display name of the flow */

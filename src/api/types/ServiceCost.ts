@@ -31,7 +31,13 @@ export interface ServiceCost {
     percentage: number;
     /** Provider name (e.g., "anthropic", "deepgram", "elevenlabs", "twilio") */
     provider: string;
-    /** Service category: "llm", "stt", "tts", "telephony", "infrastructure", or "function_call" */
+    /**
+     * Service category: "llm" (conversation), "stt", "tts", "telephony",
+     * "infrastructure", "function_call", "ai_decision" (in-call decisions such
+     * as interruption handling and turn ending), "llm_classification"
+     * (voicemail detection), "llm_analysis" (post-call analysis) or
+     * "recording_storage". New values may be added; show unknown ones as-is.
+     */
     service: string;
     /** Telephony rate in USD per minute */
     telephonyRate?: (number | null) | undefined;

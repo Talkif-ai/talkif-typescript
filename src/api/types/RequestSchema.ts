@@ -16,6 +16,10 @@ export interface RequestSchema {
     pathParams?: Record<string, unknown> | undefined;
     /** JSON Schema for query string parameters. Encoded as `?key=value&...` at dispatch time. */
     queryParams?: Record<string, unknown> | undefined;
-    /** URL. May contain `{paramName}` placeholders matching keys in `pathParams.properties`. */
+    /**
+     * Absolute `http://` or `https://` URL, at most 2048 characters. May
+     * contain `{paramName}` placeholders matching keys in
+     * `pathParams.properties`, in the path only (never in the host).
+     */
     url: string;
 }
