@@ -704,6 +704,31 @@ describe("PublicCallsClient", () => {
             .post("/api/v1/public/calls/callId/offer")
             .jsonBody(rawRequestBody)
             .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.publicCalls.relayOffer({
+                callId: "callId",
+                body: {
+                    sdp: "sdp",
+                },
+            });
+        }).rejects.toThrow(Talkif.BadRequestError);
+    });
+
+    test("relay_offer (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { sdp: "sdp" };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/public/calls/callId/offer")
+            .jsonBody(rawRequestBody)
+            .respondWith()
             .statusCode(401)
             .jsonBody(rawResponseBody)
             .build();
@@ -718,7 +743,7 @@ describe("PublicCallsClient", () => {
         }).rejects.toThrow(Talkif.UnauthorizedError);
     });
 
-    test("relay_offer (3)", async () => {
+    test("relay_offer (4)", async () => {
         const server = mockServerPool.createServer();
         const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
         const rawRequestBody = { sdp: "sdp" };
@@ -743,7 +768,7 @@ describe("PublicCallsClient", () => {
         }).rejects.toThrow(Talkif.ForbiddenError);
     });
 
-    test("relay_offer (4)", async () => {
+    test("relay_offer (5)", async () => {
         const server = mockServerPool.createServer();
         const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
         const rawRequestBody = { sdp: "sdp" };
@@ -768,7 +793,7 @@ describe("PublicCallsClient", () => {
         }).rejects.toThrow(Talkif.NotFoundError);
     });
 
-    test("relay_offer (5)", async () => {
+    test("relay_offer (6)", async () => {
         const server = mockServerPool.createServer();
         const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
         const rawRequestBody = { sdp: "sdp" };
@@ -793,7 +818,7 @@ describe("PublicCallsClient", () => {
         }).rejects.toThrow(Talkif.ConflictError);
     });
 
-    test("relay_offer (6)", async () => {
+    test("relay_offer (7)", async () => {
         const server = mockServerPool.createServer();
         const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
         const rawRequestBody = { sdp: "sdp" };
@@ -818,7 +843,7 @@ describe("PublicCallsClient", () => {
         }).rejects.toThrow(Talkif.TooManyRequestsError);
     });
 
-    test("relay_offer (7)", async () => {
+    test("relay_offer (8)", async () => {
         const server = mockServerPool.createServer();
         const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
         const rawRequestBody = { sdp: "sdp" };
@@ -843,7 +868,7 @@ describe("PublicCallsClient", () => {
         }).rejects.toThrow(Talkif.InternalServerError);
     });
 
-    test("relay_offer (8)", async () => {
+    test("relay_offer (9)", async () => {
         const server = mockServerPool.createServer();
         const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
         const rawRequestBody = { sdp: "sdp" };

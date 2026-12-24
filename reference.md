@@ -55,6 +55,62 @@ await client.billing.getBalanceSummary();
 </dl>
 </details>
 
+<details><summary><code>client.billing.<a href="/src/api/resources/billing/client/Client.ts">listChargeTypes</a>() -> Talkif.ChargeTypeListResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Every charge type the charge history can be filtered by, with its name.
+New types can be added at any time.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.billing.listChargeTypes();
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**requestOptions:** `BillingClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.billing.<a href="/src/api/resources/billing/client/Client.ts">listCharges</a>({ ...params }) -> Talkif.ChargeListResponse</code></summary>
 <dl>
 <dd>
@@ -84,7 +140,10 @@ from the first associated cost line item.
 <dd>
 
 ```typescript
-await client.billing.listCharges();
+await client.billing.listCharges({
+    startDate: "2026-01-01T00:00:00Z",
+    endDate: "2026-01-31T23:59:59Z"
+});
 
 ```
 </dd>

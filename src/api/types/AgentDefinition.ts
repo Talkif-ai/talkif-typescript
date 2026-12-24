@@ -37,6 +37,14 @@ export interface AgentDefinition {
     preActions?: Talkif.ActionDefinition[] | undefined;
     prompt?: (Talkif.PromptReference | null) | undefined;
     /**
+     * Speak before using tools. When on, the agent tells the caller in one
+     * short sentence what it is doing before a tool that looks something up
+     * or takes time (webhooks, MCP tools, connectors), so the line is not
+     * silent. Instant steps (moving to another agent, ending the call) are
+     * not announced. Default: on. Set `false` to turn it off.
+     */
+    speakBeforeTools?: (boolean | null) | undefined;
+    /**
      * The call's system prompt — set on the entry agent only.
      *
      * Global to the call and persistent across agent transitions, so

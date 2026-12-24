@@ -513,6 +513,7 @@ export class PublicCallsClient {
      * @param {Talkif.RelayOfferRequest} request
      * @param {PublicCallsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
+     * @throws {@link Talkif.BadRequestError}
      * @throws {@link Talkif.UnauthorizedError}
      * @throws {@link Talkif.ForbiddenError}
      * @throws {@link Talkif.NotFoundError}
@@ -574,6 +575,11 @@ export class PublicCallsClient {
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
+                case 400:
+                    throw new Talkif.BadRequestError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
                 case 401:
                     throw new Talkif.UnauthorizedError(
                         _response.error.body as Talkif.ErrorResponse,

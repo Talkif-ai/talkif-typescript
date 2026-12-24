@@ -15,6 +15,7 @@ export interface CallDetailsResponse {
     callSid: string;
     /** Campaign ID if the call is part of a bulk campaign */
     campaignId?: (string | null) | undefined;
+    carrier?: (Talkif.CallCarrierResponse | null) | undefined;
     /** Structured data the AI filled in, by key (latest value each). */
     collectedData?: (Record<string, Talkif.CollectedValue | null> | null) | undefined;
     contact?: (Talkif.ContactSummary | null) | undefined;

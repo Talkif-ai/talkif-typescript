@@ -8,7 +8,11 @@ import type * as Talkif from "../index.js";
 export interface WebRtcOfferRequest {
     /** Ignored; the agent uses ICE servers Talkif issues for it (accepted so older clients keep working) */
     iceServers?: (Talkif.IceServerEntry[] | null) | undefined;
-    /** WebRTC SDP offer string */
+    /**
+     * WebRTC SDP offer string: at most 16 KB, with an audio section and a
+     * DTLS fingerprint, as every browser makes it. Any other text is refused
+     * with 400 and the call still takes a correct offer.
+     */
     sdp: string;
     /** Whether to use smart TURN server selection */
     useSmartTurn?: boolean | undefined;

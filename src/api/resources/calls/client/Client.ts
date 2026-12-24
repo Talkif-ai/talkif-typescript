@@ -1265,6 +1265,7 @@ export class CallsClient {
      * @param {Talkif.RelayWebrtcOfferRequest} request
      * @param {CallsClient.RequestOptions} requestOptions - Request-specific configuration.
      *
+     * @throws {@link Talkif.BadRequestError}
      * @throws {@link Talkif.UnauthorizedError}
      * @throws {@link Talkif.ForbiddenError}
      * @throws {@link Talkif.NotFoundError}
@@ -1326,6 +1327,11 @@ export class CallsClient {
 
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
+                case 400:
+                    throw new Talkif.BadRequestError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
                 case 401:
                     throw new Talkif.UnauthorizedError(
                         _response.error.body as Talkif.ErrorResponse,

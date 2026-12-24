@@ -12,9 +12,9 @@ export interface UpdateContactRequest {
     /** Contact ID */
     contactId: string;
     address?: Talkif.ContactAddress | null;
-    /** Company or organization name */
+    /** Company or organization name. An empty string clears it */
     company?: string | null;
-    /** Email address */
+    /** Email address. An empty string clears it */
     email?: string | null;
     /** Contact interests or topics (max 50) */
     interests?: string[] | null;
@@ -22,9 +22,9 @@ export interface UpdateContactRequest {
     language?: string | null;
     /** Full name of the contact (1-255 characters) */
     name?: string | null;
-    /** Free-text notes (max 5000 characters) */
+    /** Free-text notes (max 5000 characters). Replaces the stored notes; an empty string clears them */
     notes?: string | null;
-    /** Job title or occupation */
+    /** Job title or occupation. An empty string clears it */
     occupation?: string | null;
     /** Primary phone number in E.164 format */
     primaryPhone?: string | null;
@@ -32,6 +32,6 @@ export interface UpdateContactRequest {
     secondaryPhones?: string[] | null;
     /** Tags for categorization (max 50) */
     tags?: string[] | null;
-    /** IANA timezone identifier */
+    /** IANA timezone identifier. An empty string clears it */
     timezone?: string | null;
 }

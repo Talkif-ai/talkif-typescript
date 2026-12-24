@@ -13,10 +13,11 @@ export interface CostBreakdown {
     /** Per-service cost breakdown (LLM, STT, TTS, telephony) */
     services: Talkif.ServiceCost[];
     /**
-     * Total of the services in this breakdown, in USD (string for decimal
-     * precision): the conversation itself. The call's `cost` also includes
-     * what is billed for the call on its own (voicemail detection, AI
-     * decisions, transfer legs, analysis, recording storage).
+     * Total billed for this call so far, in USD (string for decimal
+     * precision): the sum of `services`. It covers the conversation and what
+     * is billed for the call on its own (voicemail detection, AI decisions,
+     * transfer legs, analysis, recording storage), so it matches the call's
+     * `cost` once every charge for the call has been billed.
      */
     totalCostUsd: string;
 }

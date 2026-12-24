@@ -110,6 +110,91 @@ export class BillingClient {
     }
 
     /**
+     * Every charge type the charge history can be filtered by, with its name.
+     * New types can be added at any time.
+     *
+     * @param {BillingClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Talkif.UnauthorizedError}
+     * @throws {@link Talkif.ForbiddenError}
+     * @throws {@link Talkif.TooManyRequestsError}
+     * @throws {@link Talkif.InternalServerError}
+     * @throws {@link errors.TalkifError}
+     * @throws {@link errors.TalkifTimeoutError}
+     *
+     * @example
+     *     await client.billing.listChargeTypes()
+     */
+    public listChargeTypes(
+        requestOptions?: BillingClient.RequestOptions,
+    ): core.HttpResponsePromise<Talkif.ChargeTypeListResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__listChargeTypes(requestOptions));
+    }
+
+    private async __listChargeTypes(
+        requestOptions?: BillingClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Talkif.ChargeTypeListResponse>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.TalkifEnvironment.Production,
+                "api/v1/billing/charge-types",
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Talkif.ChargeTypeListResponse, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 401:
+                    throw new Talkif.UnauthorizedError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Talkif.ForbiddenError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new Talkif.TooManyRequestsError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Talkif.InternalServerError(
+                        _response.error.body as Talkif.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.TalkifError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(_response.error, _response.rawResponse, "GET", "/api/v1/billing/charge-types");
+    }
+
+    /**
      * Paginated, filterable charge history for an account.
      * Returns charges with entity context (phone number, flow name, contact name)
      * from the first associated cost line item.
@@ -125,7 +210,10 @@ export class BillingClient {
      * @throws {@link errors.TalkifTimeoutError}
      *
      * @example
-     *     await client.billing.listCharges()
+     *     await client.billing.listCharges({
+     *         startDate: "2026-01-01T00:00:00Z",
+     *         endDate: "2026-01-31T23:59:59Z"
+     *     })
      */
     public listCharges(
         request: Talkif.ListChargesRequest = {},
@@ -138,14 +226,14 @@ export class BillingClient {
         request: Talkif.ListChargesRequest = {},
         requestOptions?: BillingClient.RequestOptions,
     ): Promise<core.WithRawResponse<Talkif.ChargeListResponse>> {
-        const { limit, offset, charge_type: chargeType, status, start_date: startDate, end_date: endDate } = request;
+        const { limit, offset, chargeType, status, startDate, endDate } = request;
         const _queryParams: Record<string, unknown> = {
             limit,
             offset,
-            charge_type: chargeType != null ? chargeType : undefined,
+            chargeType: chargeType != null ? chargeType : undefined,
             status: status != null ? status : undefined,
-            start_date: startDate,
-            end_date: endDate,
+            startDate: startDate != null ? startDate : undefined,
+            endDate: endDate != null ? endDate : undefined,
         };
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(

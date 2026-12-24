@@ -18,6 +18,7 @@ export const CallFailureCode = {
     Busy: "busy",
     NoAnswer: "no_answer",
     Rejected: "rejected",
+    CarrierRejected: "carrier_rejected",
     Canceled: "canceled",
     Timeout: "timeout",
     Unknown: "unknown",

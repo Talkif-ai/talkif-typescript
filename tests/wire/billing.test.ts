@@ -104,6 +104,100 @@ describe("BillingClient", () => {
         }).rejects.toThrow(Talkif.InternalServerError);
     });
 
+    test("list_charge_types (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { chargeTypes: [{ chargeType: "call_usage", chargeTypeDisplay: "Call Usage" }] };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/billing/charge-types")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.billing.listChargeTypes();
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("list_charge_types (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/billing/charge-types")
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.billing.listChargeTypes();
+        }).rejects.toThrow(Talkif.UnauthorizedError);
+    });
+
+    test("list_charge_types (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/billing/charge-types")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.billing.listChargeTypes();
+        }).rejects.toThrow(Talkif.ForbiddenError);
+    });
+
+    test("list_charge_types (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/billing/charge-types")
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.billing.listChargeTypes();
+        }).rejects.toThrow(Talkif.TooManyRequestsError);
+    });
+
+    test("list_charge_types (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .get("/api/v1/billing/charge-types")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.billing.listChargeTypes();
+        }).rejects.toThrow(Talkif.InternalServerError);
+    });
+
     test("list_charges (1)", async () => {
         const server = mockServerPool.createServer();
         const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
@@ -145,7 +239,10 @@ describe("BillingClient", () => {
             .jsonBody(rawResponseBody)
             .build();
 
-        const response = await client.billing.listCharges();
+        const response = await client.billing.listCharges({
+            startDate: "2026-01-01T00:00:00Z",
+            endDate: "2026-01-31T23:59:59Z",
+        });
         expect(response).toEqual(rawResponseBody);
     });
 

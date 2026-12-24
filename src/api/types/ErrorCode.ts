@@ -10,11 +10,11 @@
  *
  * - **Authentication** (401): `invalid_credentials`, `token_expired`, `token_invalid`, `token_missing`
  * - **Authorization** (403): `account_suspended`, `account_access_denied`, `forbidden`
- * - **Validation** (400): `validation_failed`, `bad_request`, `invalid_json`
+ * - **Validation** (400): `validation_failed`, `bad_request`, `invalid_json`, `flow_not_published`
  * - **Payment** (402): `insufficient_balance`, `payment_required`, `payment_failed`
  * - **Conflicts** (409): `email_already_exists`, `phone_already_exists`, `conflict`
  * - **Not Found** (404): `not_found`, `resource_not_found`, `schedule_not_found`
- * - **Business Rules** (422): `concurrent_call_limit_exceeded`, `flow_not_published`, `invalid_state_transition`
+ * - **Business Rules** (422): `concurrent_call_limit_exceeded`, `invalid_state_transition`
  * - **Rate Limiting** (429): `rate_limit_exceeded`, `queue_full`
  * - **Server** (5xx): `internal_error`, `service_unavailable`, `service_error`
  */
@@ -90,6 +90,7 @@ export const ErrorCode = {
     InvalidStateTransition: "invalid_state_transition",
     UnprocessableEntity: "unprocessable_entity",
     RateLimitExceeded: "rate_limit_exceeded",
+    DailyBudgetReached: "daily_budget_reached",
     QueueFull: "queue_full",
     AssistantQuotaExceeded: "assistant_quota_exceeded",
     PhonePurchaseRateLimited: "phone_purchase_rate_limited",
@@ -134,6 +135,7 @@ export const ErrorCode = {
     FlowFunctionNameExists: "flow_function_name_exists",
     FlowFunctionNotFound: "flow_function_not_found",
     McpServerUnavailable: "mcp_server_unavailable",
+    McpToolTryLimited: "mcp_tool_try_limited",
     FlowGenerationFailed: "flow_generation_failed",
     PaymentMethodCardOnly: "payment_method_card_only",
     AppleTransactionInvalid: "apple_transaction_invalid",

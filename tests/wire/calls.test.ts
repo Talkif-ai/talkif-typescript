@@ -2014,6 +2014,31 @@ describe("CallsClient", () => {
             .post("/api/v1/calls/webrtc/callId/offer")
             .jsonBody(rawRequestBody)
             .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.calls.relayWebrtcOffer({
+                callId: "callId",
+                body: {
+                    sdp: "sdp",
+                },
+            });
+        }).rejects.toThrow(Talkif.BadRequestError);
+    });
+
+    test("relay_webrtc_offer (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
+        const rawRequestBody = { sdp: "sdp" };
+        const rawResponseBody = { code: "invalid_credentials", detail: "detail", status: 1, title: "title" };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/calls/webrtc/callId/offer")
+            .jsonBody(rawRequestBody)
+            .respondWith()
             .statusCode(401)
             .jsonBody(rawResponseBody)
             .build();
@@ -2028,7 +2053,7 @@ describe("CallsClient", () => {
         }).rejects.toThrow(Talkif.UnauthorizedError);
     });
 
-    test("relay_webrtc_offer (3)", async () => {
+    test("relay_webrtc_offer (4)", async () => {
         const server = mockServerPool.createServer();
         const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
         const rawRequestBody = { sdp: "sdp" };
@@ -2053,7 +2078,7 @@ describe("CallsClient", () => {
         }).rejects.toThrow(Talkif.ForbiddenError);
     });
 
-    test("relay_webrtc_offer (4)", async () => {
+    test("relay_webrtc_offer (5)", async () => {
         const server = mockServerPool.createServer();
         const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
         const rawRequestBody = { sdp: "sdp" };
@@ -2078,7 +2103,7 @@ describe("CallsClient", () => {
         }).rejects.toThrow(Talkif.NotFoundError);
     });
 
-    test("relay_webrtc_offer (5)", async () => {
+    test("relay_webrtc_offer (6)", async () => {
         const server = mockServerPool.createServer();
         const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
         const rawRequestBody = { sdp: "sdp" };
@@ -2103,7 +2128,7 @@ describe("CallsClient", () => {
         }).rejects.toThrow(Talkif.ConflictError);
     });
 
-    test("relay_webrtc_offer (6)", async () => {
+    test("relay_webrtc_offer (7)", async () => {
         const server = mockServerPool.createServer();
         const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
         const rawRequestBody = { sdp: "sdp" };
@@ -2128,7 +2153,7 @@ describe("CallsClient", () => {
         }).rejects.toThrow(Talkif.TooManyRequestsError);
     });
 
-    test("relay_webrtc_offer (7)", async () => {
+    test("relay_webrtc_offer (8)", async () => {
         const server = mockServerPool.createServer();
         const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
         const rawRequestBody = { sdp: "sdp" };
@@ -2153,7 +2178,7 @@ describe("CallsClient", () => {
         }).rejects.toThrow(Talkif.InternalServerError);
     });
 
-    test("relay_webrtc_offer (8)", async () => {
+    test("relay_webrtc_offer (9)", async () => {
         const server = mockServerPool.createServer();
         const client = new TalkifClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
         const rawRequestBody = { sdp: "sdp" };
@@ -2596,6 +2621,7 @@ describe("CallsClient", () => {
             analysisStatus: "not_analyzed",
             callSid: "CA1234567890abcdef1234567890abcdef",
             campaignId: "campaignId",
+            carrier: { q850Cause: 17, reasonPhrase: "User Busy", ringing: true, sipCode: 486, timeToReplyMs: 820 },
             collectedData: { key: { collectedAt: 1.1, nodeId: "nodeId", value: "value", verified: true } },
             contact: {
                 company: "Acme Corp",

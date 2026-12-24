@@ -7,10 +7,17 @@
  * without the full definition.
  */
 export interface FlowVersionSummary {
+    /**
+     * Number of changes from the previous version; absent for the first one.
+     * The changes themselves are on the version's detail
+     */
+    changeCount?: (number | null) | undefined;
     /** Changelog notes for this version */
     notes?: (string | null) | undefined;
     /** Timestamp when this version was published */
     publishedAt: string;
+    /** Display name of the user who published this version */
+    publishedByName?: (string | null) | undefined;
     /** Semantic version string (X.Y.Z) */
     version: string;
 }
